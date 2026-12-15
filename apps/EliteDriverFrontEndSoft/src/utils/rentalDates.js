@@ -10,9 +10,7 @@ export function rentalToday(now = new Date()) {
 }
 
 export function formatRentalDate(value) {
-    const date = String(value ?? '').slice(0, 10);
-    if (!isRentalDate(date)) return date;
-    return date;
+    return String(value ?? '').slice(0, 10);
 }
 
 export function isRentalDate(value) {

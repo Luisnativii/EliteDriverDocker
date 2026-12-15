@@ -342,6 +342,7 @@ const FacturationDetail = ({ vehicle }) => {
                         id="startDate"
                         label="Fecha de Inicio"
                         labelClassName="mb-2 block text-sm font-medium text-[var(--ink-700)]"
+                        errorClassName="text-red-800"
                         value={startDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
                         onChange={handleStartDateChange}
@@ -356,6 +357,7 @@ const FacturationDetail = ({ vehicle }) => {
                         id="endDate"
                         label="Fecha de Fin"
                         labelClassName="mb-2 block text-sm font-medium text-[var(--ink-700)]"
+                        errorClassName="text-red-800"
                         value={endDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
                         onChange={handleEndDateChange}

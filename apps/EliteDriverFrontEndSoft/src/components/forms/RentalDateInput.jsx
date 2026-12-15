@@ -20,6 +20,7 @@ export default function RentalDateInput({
     describedBy,
     inputClassName,
     labelClassName = 'sr-only',
+    errorClassName = 'text-amber-200',
     onChange,
 }) {
     const nativeInputRef = useRef(null);
@@ -111,7 +112,7 @@ export default function RentalDateInput({
                             onClick={openNativePicker}
                             disabled={disabled}
                             aria-label={`Elegir ${label.toLowerCase()} en el calendario`}
-                            className={`${inputClassName} inline-flex items-center justify-center px-2`}
+                            className={`${inputClassName} inline-flex min-w-11 items-center justify-center px-2`}
                         >
                             <CalendarDays aria-hidden="true" className="h-5 w-5 shrink-0" />
                         </button>
@@ -135,7 +136,7 @@ export default function RentalDateInput({
                     </div>
                 </div>
             </div>
-            {segmentError && <p id={errorId} role="alert" className="mt-1 text-xs text-amber-200">{segmentError}</p>}
+            {segmentError && <p id={errorId} role="alert" className={`mt-1 text-xs ${errorClassName}`}>{segmentError}</p>}
         </div>
     );
 }
