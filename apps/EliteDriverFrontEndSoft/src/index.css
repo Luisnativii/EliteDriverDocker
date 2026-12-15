@@ -9,6 +9,17 @@
   --border-radius-md: 8px;
   --border-radius-lg: 25px;
 
+  --graphite-950: #171716;
+  --graphite-900: #242421;
+  --graphite-800: #30302d;
+  --ivory-50: #faf8f2;
+  --ivory-100: #f3eee3;
+  --ink-900: #25251f;
+  --ink-700: #4a493f;
+  --line-dark: rgba(250, 248, 242, 0.14);
+  --line-light: #d8d1c2;
+  --brand-red: #b91c1c;
+
   --font-family-base: "Montserrat Variable", sans-serif;
   --font-family-prueba: "Playfair Display", serif;
   --h1: 20px;

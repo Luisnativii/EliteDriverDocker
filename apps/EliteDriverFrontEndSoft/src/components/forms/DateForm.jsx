@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDateContext } from '../../context/DateContext';
-import { rentalToday } from '../../utils/rentalDates.js';
+import { formatRentalDate, rentalToday } from '../../utils/rentalDates.js';
 import { evaluateRentalDateInput } from '../../utils/rentalSelection.js';
 
 const DateForm = ({ variant = 'default', onSearch }) => {
@@ -61,53 +61,53 @@ const DateForm = ({ variant = 'default', onSearch }) => {
 
   const homeStyles = {
     container: `
-      bg-white/10 backdrop-blur-md py-6 px-8 rounded-3xl
-      shadow-2xl border border-white/20 w-full max-w-2xl min-w-0
-      hover:bg-white/15 transition-all duration-300
+      bg-[var(--graphite-900)]/95 backdrop-blur-md py-6 px-8 rounded-2xl
+      shadow-2xl border border-[var(--line-dark)] w-full max-w-2xl min-w-0
+      transition-all duration-300
     `,
     title: 'text-white text-lg font-semibold mb-4 text-center',
     label: 'text-white/90 font-medium text-sm block mb-2',
     input: `
       date-input
-      w-full min-w-0 bg-white/20 backdrop-blur-sm border border-white/30
+      w-full min-w-0 bg-[var(--graphite-800)] border border-[var(--line-dark)]
       rounded-lg px-4 py-3 text-white placeholder-white/60
-      focus:outline-none focus:ring-2 focus:ring-white/50
-      focus:border-transparent transition-all duration-200
-      hover:bg-white/25
+      focus:outline-none focus:ring-2 focus:ring-[var(--ivory-50)]
+      focus:border-[var(--ivory-50)] transition-all duration-200
+      hover:border-white/40
     `,
     button: `
-      w-full bg-gradient-to-r from-black to-neutral-700
-      hover:from-black hover:to-white
+      w-full bg-[var(--brand-red)]
+      hover:bg-red-800
       text-white font-semibold py-3 px-6 rounded-lg
       transition-all duration-200 transform hover:scale-105
       shadow-lg hover:shadow-xl
-      focus:outline-none focus:ring-2 focus:ring-white/50
+      focus:outline-none focus:ring-2 focus:ring-[var(--ivory-50)] focus:ring-offset-2 focus:ring-offset-[var(--graphite-900)]
     `
   };
 
   const homeMobileStyles = {
     container: `
-      bg-black/40 backdrop-blur-sm py-5 px-5 rounded-2xl
-      shadow-lg border border-white/15 w-full max-w-sm
+      bg-[var(--graphite-900)]/95 backdrop-blur-sm py-5 px-5 rounded-2xl
+      shadow-lg border border-[var(--line-dark)] w-full max-w-sm
       transition-colors duration-300
     `,
     title: 'text-white text-base font-semibold mb-4 text-center',
     label: 'text-white/90 font-medium text-xs block mb-1.5',
     input: `
       date-input
-      w-full min-w-0 bg-black/25 border border-white/20
+      w-full min-w-0 bg-[var(--graphite-800)] border border-[var(--line-dark)]
       rounded-lg px-1 py-2.5 min-h-11 text-white placeholder-white/60 text-base
-      focus:outline-none focus:ring-2 focus:ring-white/50
-      focus:border-transparent transition-all duration-200
-      hover:bg-white/10
+      focus:outline-none focus:ring-2 focus:ring-[var(--ivory-50)]
+      focus:border-[var(--ivory-50)] transition-colors duration-200
+      hover:border-white/40
     `,
     button: `
-      w-full bg-gradient-to-r from-black to-neutral-700
-      hover:from-black hover:to-white
+      w-full bg-[var(--brand-red)]
+      hover:bg-red-800
       text-white font-semibold py-2.5 px-5 min-h-11 rounded-lg text-sm
       transition-all duration-200 transform active:scale-95
       shadow-lg hover:shadow-xl
-      focus:outline-none focus:ring-2 focus:ring-white/50
+      focus:outline-none focus:ring-2 focus:ring-[var(--ivory-50)] focus:ring-offset-2 focus:ring-offset-[var(--graphite-900)]
     `
   };
 
@@ -117,13 +117,13 @@ const DateForm = ({ variant = 'default', onSearch }) => {
     label: 'text-white font-medium text-xs block mb-1',
     input: `
       date-input
-      border border-gray-300 rounded-lg px-3 py-2 text-base min-h-11
-      focus:outline-none focus:ring-2 focus:ring-neutral-500
-      focus:border-transparent transition-all duration-200
+      bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-lg px-3 py-2 text-base min-h-11
+      focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)]
+      focus:border-[var(--ink-900)] transition-all duration-200
       w-full min-w-0 md:w-38 cursor-pointer
     `,
     button: `
-      bg-neutral-800 hover:bg-neutral-600
+      bg-[var(--graphite-900)] hover:bg-[var(--graphite-800)]
       text-white font-semibold py-2 px-4 rounded-lg text-sm
       transition-all duration-200
       focus:outline-none focus:ring-2 focus:ring-neutral-500
@@ -150,7 +150,12 @@ const DateForm = ({ variant = 'default', onSearch }) => {
   }) => {
     const inputId = `${fieldId}-${name}`;
     const errorId = `${inputId}-error`;
-    const describedBy = error ? errorId : fallbackDescribedBy;
+    const formattedId = `${inputId}-formatted`;
+    const describedBy = [
+      error && errorId,
+      formattedId,
+      fallbackDescribedBy,
+    ].filter(Boolean).join(' ');
 
     return (
       <div className={wrapperClassName}>
@@ -165,6 +170,9 @@ const DateForm = ({ variant = 'default', onSearch }) => {
           aria-describedby={describedBy}
           className={`${styles.input} ${error ? 'border-amber-300 ring-1 ring-amber-300/70' : ''}`}
         />
+        <p id={formattedId} className="mt-1 text-xs text-white/80">
+          Fecha (El Salvador): {value ? formatRentalDate(value) : 'sin seleccionar'}
+        </p>
         {error && (
           <p id={errorId} role="alert" className="mt-1 text-xs text-amber-200">
             {error}

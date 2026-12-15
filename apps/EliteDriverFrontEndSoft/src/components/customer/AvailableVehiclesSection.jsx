@@ -6,7 +6,7 @@ import { getAllVehicles } from '../../services/vehicleService';
 import ReservationService from '../../services/reservationService';
 import { useAuth } from '../../hooks/useAuth';
 import { vehicleAvailabilityStatus } from '../../utils/vehicleAvailability.js';
-import { rentalToday } from '../../utils/rentalDates.js';
+import { formatRentalDate, rentalToday } from '../../utils/rentalDates.js';
 import { goToReservation } from '../../utils/reservationNavigation.js';
 import ResponsiveImage from '../common/ResponsiveImage';
 
@@ -94,7 +94,7 @@ const AvailableVehiclesSection = () => {
   const irAlVehiculo = (id) => goToReservation(navigate, id, user);
 
   return (
-    <section className="bg-neutral-800 text-white py-14 sm:py-20 px-4 sm:px-6">
+    <section className="bg-[var(--graphite-900)] text-white py-14 sm:py-20 px-4 sm:px-6 border-t border-[var(--line-dark)]">
       <div className="max-w-7xl mx-auto">
         {/* Encabezado */}
         <div className="flex items-center mb-2">
@@ -103,7 +103,7 @@ const AvailableVehiclesSection = () => {
         </div>
         <p className="text-white/60 text-sm sm:text-base mb-6 sm:mb-10 max-w-2xl">
           {conFechas
-            ? `Libres del ${startDate} al ${endDate} · ${precio?.days ?? 0} día(s). El precio ya incluye IVA.`
+            ? `Libres del ${formatRentalDate(startDate)} al ${formatRentalDate(endDate)} · ${precio?.days ?? 0} día(s). El precio ya incluye IVA.`
             : 'Elegí tus fechas arriba para ver cuáles están libres y cuánto salen. Todos los precios incluyen IVA.'}
         </p>
 
@@ -135,7 +135,7 @@ const AvailableVehiclesSection = () => {
                 const ocupado = reservedIds.includes(v.id);
                 const total = conFechas ? ReservationService.calculateTotalPrice(startDate, endDate, v.pricePerDay).totalPrice : null;
                 return (
-                  <li key={v.id} className="flex flex-col rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+                  <li key={v.id} className="flex flex-col rounded-2xl bg-[var(--graphite-800)] border border-[var(--line-dark)] overflow-hidden">
                     <div className="aspect-[4/3] bg-neutral-900 overflow-hidden">
                       {v.mainImageUrl && !imgError[v.id] ? (
                         <ResponsiveImage
@@ -177,7 +177,7 @@ const AvailableVehiclesSection = () => {
                           <button
                             type="button"
                             onClick={() => irAlVehiculo(v.id)}
-                            className="mt-3 w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 active:scale-[0.98] transition"
+                            className="mt-3 w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-red)] border border-[var(--brand-red)] hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ivory-50)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--graphite-800)] active:scale-[0.98] transition"
                           >
                             Reservar
                             <ArrowRight size={16} aria-hidden="true" />

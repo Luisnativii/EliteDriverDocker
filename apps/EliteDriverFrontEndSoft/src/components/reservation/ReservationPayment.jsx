@@ -7,7 +7,7 @@ import { useHoldCountdown, formatCountdown } from '../../hooks/useHoldCountdown'
 import HoldExpiredPanel from './HoldExpiredPanel';
 import { PAYMENT_AVAILABILITY_STATUS, canOfferReservationPaymentActions } from '../../utils/paymentAvailability';
 
-export default function ReservationPayment({ reservationId, initialStatus, initialAmount, autoVerify, onPaymentUpdate, reservedName = '', paymentAvailability }) {
+export default function ReservationPayment({ reservationId, initialStatus, initialAmount, autoVerify, onPaymentUpdate, reservedName = '', paymentAvailability, showSummary = true }) {
     const [payment, setPayment] = useState({ paymentStatus: initialStatus || 'PENDING', amount: initialAmount });
     const [loading, setLoading] = useState(false);
     const [checking, setChecking] = useState(false);
@@ -125,15 +125,17 @@ export default function ReservationPayment({ reservationId, initialStatus, initi
     const isServerMisconfigured = /no están configurados|configura la URL|503/i.test(error);
     return (
         <div className="mt-4 border-t border-white/20 pt-4 space-y-3" aria-live="polite" aria-atomic="true">
-            <div className="flex items-center justify-between gap-2">
-                <p className={`font-semibold ${status === 'PAID' ? 'text-green-300' : status === 'PAID_TEST' ? 'text-amber-300' : status === 'CANCELLED' ? 'text-red-300' : ''}`}>
-                    {status === 'PAID' ? '✅ ' : status === 'PENDING' ? '⏳ ' : ''}{paymentLabels[status] || paymentLabels.PENDING}
-                </p>
-                {lastChecked && status === 'PENDING' && (
-                    <p className="text-xs text-gray-400">Última verificación: {lastChecked.toLocaleTimeString('es-SV', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
-                )}
-            </div>
-            {payment.amount != null && <p>Total (IVA incluido): <strong>${Number(payment.amount).toFixed(2)} USD</strong></p>}
+            {showSummary && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className={`font-semibold ${status === 'PAID' ? 'text-green-300' : status === 'PAID_TEST' ? 'text-amber-300' : status === 'CANCELLED' ? 'text-red-300' : ''}`}>
+                        {status === 'PAID' ? '✅ ' : status === 'PENDING' ? '⏳ ' : ''}{paymentLabels[status] || paymentLabels.PENDING}
+                    </p>
+                    {payment.amount != null && <p>Total (IVA incluido): <strong>${Number(payment.amount).toFixed(2)} USD</strong></p>}
+                </div>
+            )}
+            {lastChecked && status === 'PENDING' && (
+                <p className="text-xs text-gray-400">Última verificación: {lastChecked.toLocaleTimeString('es-SV', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+            )}
 
             {/* Ventana de pago: mientras corre, el auto está reservado a tu nombre. */}
             {restante !== null && status === 'PENDING' && !expirada && (

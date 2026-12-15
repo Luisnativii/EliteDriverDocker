@@ -31,9 +31,9 @@ const VehicleImageGallery = ({ mainImage, imageUrls = [], vehicleName = 'Vehícu
     }, [isLightboxOpen, selectedIndex, allImages.length]);
 
     return (
-        <div className="bg-gray-100">
+        <div className="bg-[var(--ivory-100)] border-b border-[var(--line-light)]">
             {/* Imagen principal con flechas */}
-            <div className="relative aspect-[4/3] w-full flex items-center justify-center bg-gray-200 overflow-hidden">
+            <div className="relative aspect-[4/3] w-full flex items-center justify-center bg-[var(--graphite-800)] overflow-hidden">
                 {selectedImage ? (
                     <div className="relative w-full h-full flex items-center justify-center">
                         {/* Flecha izquierda */}
@@ -72,7 +72,7 @@ const VehicleImageGallery = ({ mainImage, imageUrls = [], vehicleName = 'Vehícu
                         )}
                     </div>
                 ) : (
-                    <div className="text-gray-400">
+                    <div className="text-[var(--ivory-100)]/70">
                         <svg className="w-24 h-24" fill="currentColor" viewBox="0 0 20 20">
                             <path
                                 fillRule="evenodd"
@@ -86,14 +86,15 @@ const VehicleImageGallery = ({ mainImage, imageUrls = [], vehicleName = 'Vehícu
 
             {/* Miniaturas */}
             {allImages.length > 1 && (
-                <div className="flex overflow-x-auto gap-2 p-2 bg-white border-t border-gray-200 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200">
+                <div className="flex overflow-x-auto gap-2 p-2 bg-[var(--ivory-50)] border-t border-[var(--line-light)] scrollbar-thin scrollbar-thumb-neutral-400 scrollbar-track-[var(--ivory-100)]">
                     {allImages.map((url, idx) => (
                         <ResponsiveImage
                             key={idx}
                             src={url}
-                            sizes="112px"
+                            sizes="107px"
+                            pictureClassName="block shrink-0"
                             onClick={() => setSelectedIndex(idx)}
-                            className={`h-20 aspect-[4/3] object-cover rounded cursor-pointer border-2 transition-all duration-200 ${selectedIndex === idx ? 'border-red-500 scale-105' : 'border-transparent hover:border-red-300'
+                            className={`h-20 w-auto aspect-[4/3] shrink-0 object-cover rounded cursor-pointer border-2 transition-all duration-200 ${selectedIndex === idx ? 'border-[var(--brand-red)] scale-105' : 'border-transparent hover:border-[var(--ink-700)]'
                                 }`}
                             alt={`Miniatura ${imageLabel}, imagen ${idx + 1}`}
                         />

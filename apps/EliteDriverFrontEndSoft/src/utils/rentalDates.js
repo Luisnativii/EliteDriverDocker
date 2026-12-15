@@ -9,6 +9,17 @@ export function rentalToday(now = new Date()) {
     return `${value('year')}-${value('month')}-${value('day')}`;
 }
 
+export function formatRentalDate(value) {
+    const date = String(value ?? '').slice(0, 10);
+    if (!isRentalDate(date)) return date;
+    return new Intl.DateTimeFormat('es-SV', {
+        timeZone: 'UTC',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    }).format(new Date(`${date}T00:00:00.000Z`));
+}
+
 export function isRentalDate(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false;
     const date = new Date(`${value}T00:00:00.000Z`);
