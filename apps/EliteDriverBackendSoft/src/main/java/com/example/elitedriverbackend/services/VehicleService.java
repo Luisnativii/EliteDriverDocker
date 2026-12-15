@@ -116,7 +116,7 @@ public class VehicleService {
 
     public VehicleResponseDTO getVehicleById(UUID id) {
         Vehicle v = vehicleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Vehicle con id " + id + " no encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehículo no encontrado"));
         return toResponseDTO(v);
     }
 

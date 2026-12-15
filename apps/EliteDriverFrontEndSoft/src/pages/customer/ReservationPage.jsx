@@ -26,7 +26,7 @@ const ReservationPage = () => {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 <div className="text-center">
-                    <p className="text-red-600 text-xl">Vehículo no encontrado</p>
+                    <p className="text-red-600 text-xl">{isVehicleNotFound ? "Vehículo no encontrado" : "No se pudo cargar el vehículo"}</p>
                     {isVehicleNotFound && (
                         <Link
                             to="/customer/vehicles"
@@ -49,14 +49,14 @@ const ReservationPage = () => {
     };
 
     return (
-        <div className="min-h-screen pt-24 pb-10 px-4 sm:px-5 bg-[var(--ivory-50)] text-[var(--ink-900)]">
+        <div className="min-h-screen pt-24 pb-10 px-4 sm:px-5 bg-[var(--graphite-950)] text-[var(--ivory-50)]">
             <div className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8">
-                <button onClick={() => navigate('/customer/vehicles')} className="min-h-11 text-sm text-[var(--ink-700)] hover:text-[var(--ink-900)] mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-900)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ivory-50)]">
+                <button onClick={() => navigate('/customer/vehicles')} className="min-h-11 text-sm text-[var(--ivory-100)] hover:text-white mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ivory-50)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--graphite-950)]">
                     ← Volver a vehículos
                 </button>
                 <div className="mb-6">
-                    <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ink-900)]">Reservar Vehículo</h1>
-                    <p className="text-sm text-[var(--ink-700)] mt-1">Elige fechas, revisa el total con IVA incluido y verifica la disponibilidad de pago antes de confirmar.</p>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ivory-50)]">Reservar Vehículo</h1>
+                    <p className="text-sm text-[var(--ivory-100)] mt-1">Elige fechas, revisa el total con IVA incluido y verifica la disponibilidad de pago antes de confirmar.</p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">

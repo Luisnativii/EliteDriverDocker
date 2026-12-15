@@ -273,6 +273,10 @@ const VehiclesPage = () => {
     const tabListRef = useRef(null);
     const tabRefs = useRef({});
     const [scrollCue, setScrollCue] = useState({ left: false, right: false });
+    // Estados para disponibilidad (endpoint público sin PII)
+    const [reservedIds, setReservedIds] = useState([]);
+    const [availabilityLoading, setAvailabilityLoading] = useState(false);
+    const [availabilityError, setAvailabilityError] = useState(null);
 
     const updateScrollCue = useCallback(() => {
         const el = tabListRef.current;
@@ -316,24 +320,15 @@ const VehiclesPage = () => {
         }
     }, [location.state?.type]);
 
-    // Estados para disponibilidad (endpoint público sin PII)
-    const [reservedIds, setReservedIds] = useState([]);
-    const [availabilityLoading, setAvailabilityLoading] = useState(false);
-    const [availabilityError, setAvailabilityError] = useState(null);
-
     // Definir si hay filtros de fecha activos
     const hasDateFilter = Boolean(startDate && endDate && startDate < endDate);
 
     // Obtener disponibilidad solo cuando hay rango válido. Sin fechas no se bloquea nada.
     useEffect(() => {
-        if (!startDate || !endDate) {
+        if (!hasDateFilter) {
             setReservedIds([]);
+            setAvailabilityLoading(false);
             setAvailabilityError(null);
-            return;
-        }
-        // Rango inválido (mismo día o invertido): no llamar API, el botón ya explica
-        if (startDate >= endDate) {
-            setReservedIds([]);
             return;
         }
         let cancelled = false;
@@ -358,7 +353,7 @@ const VehiclesPage = () => {
 
         fetchAvailability();
         return () => { cancelled = true; };
-    }, [startDate, endDate]);
+    }, [startDate, endDate, hasDateFilter]);
 
     // IDs de vehículos reservados (viene del endpoint sin PII)
     const reservedVehicleIds = useMemo(() => reservedIds, [reservedIds]);

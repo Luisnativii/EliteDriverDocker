@@ -310,14 +310,14 @@ const FacturationDetail = ({ vehicle }) => {
 
 
     return (
-        <div className="bg-[var(--ivory-100)] border border-[var(--line-light)] rounded-2xl shadow-sm p-4 sm:p-6">
+        <div className="bg-[var(--ivory-100)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-2xl shadow-sm p-4 sm:p-6">
             <div className="grid grid-cols-3 gap-2 mb-6" aria-label="Progreso de reserva">
                 {['Fechas', 'Resumen', finalStep].map((s, i) => {
                     const order = ['Fechas', 'Resumen', finalStep];
                     const active = order.indexOf(step) >= i;
                     return (
                         <div key={s} aria-current={step === s ? "step" : undefined} className="flex min-w-0 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
-                            <span className={`min-h-7 min-w-7 w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold ${active ? 'bg-[var(--brand-red)] border-[var(--brand-red)] text-white' : 'bg-[var(--ivory-50)] border-[var(--line-light)] text-[var(--ink-700)]'}`}>{i + 1}</span>
+                            <span className={`min-h-7 min-w-7 w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold ${active ? 'bg-[var(--graphite-800)] border-[var(--graphite-800)] text-white' : 'bg-[var(--ivory-50)] border-[var(--line-light)] text-[var(--ink-700)]'}`}>{i + 1}</span>
                             <span className={`text-xs sm:text-sm font-medium ${active ? 'text-[var(--ink-900)]' : 'text-[var(--ink-700)]'}`}>{s}</span>
                         </div>
                     );
