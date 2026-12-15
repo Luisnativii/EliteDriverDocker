@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { vehicleAvailabilityStatus } from '../../utils/vehicleAvailability.js';
 import { rentalToday } from '../../utils/rentalDates.js';
 import { goToReservation } from '../../utils/reservationNavigation.js';
+import ResponsiveImage from '../common/ResponsiveImage';
 
 /**
  * Vehículos que se pueden reservar ahora mismo, en la página de inicio.
@@ -137,9 +138,10 @@ const AvailableVehiclesSection = () => {
                   <li key={v.id} className="flex flex-col rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
                     <div className="aspect-[4/3] bg-neutral-900 overflow-hidden">
                       {v.mainImageUrl && !imgError[v.id] ? (
-                        <img
+                        <ResponsiveImage
                           src={v.mainImageUrl}
                           alt={v.name}
+                          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
                           loading="lazy"
                           onError={() => setImgError(p => ({ ...p, [v.id]: true }))}
                           className="w-full h-full object-cover"

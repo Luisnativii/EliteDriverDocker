@@ -14,6 +14,7 @@ import DateForm from '../../components/forms/DateForm';
 import ReservationService from '../../services/reservationService';
 import { useAuth } from '../../hooks/useAuth';
 import { goToReservation } from '../../utils/reservationNavigation.js';
+import ResponsiveImage from '../../components/common/ResponsiveImage';
 import { toast } from 'react-toastify';
 import {
     DollarSignIcon,
@@ -132,9 +133,10 @@ const VehicleCard = ({ vehicle, isFiltered = false, isReserved = false }) => {
                 )}
 
                 {hasImages && (
-                    <img
+                    <ResponsiveImage
                         src={currentImage}
-                        alt={`${vehicle.name} — ${vehicle.type}`}
+                        alt={vehicle.name}
+                        sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
                         loading="lazy"
                         decoding="async"
                         className="relative z-0 w-full h-full object-cover"

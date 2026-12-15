@@ -1,4 +1,5 @@
 import CarroInfoPrincipal from '../../assets/jpg/CarroInfoPrincipal.jpg';
+import ResponsiveImage from '../common/ResponsiveImage';
 
 const MainInfoSection = () =>{
 
@@ -11,10 +12,11 @@ return(
                     {/* Lado izquierdo - Imagen */}
                     <div className="relative">
                         <div className="rounded-2xl overflow-hidden shadow-2xl">
-                            <img 
+                            <ResponsiveImage
                                 src={CarroInfoPrincipal} 
-                                alt="Descripción de la imagen"
-                                className="w-full h-[400px] object-cover"
+                                alt="Vehículo disponible para entrega"
+                                sizes="(min-width: 1280px) 616px, (min-width: 1024px) 50vw, 100vw"
+                                className="w-full aspect-[4/3] object-cover"
                             />
                         </div>
                         {/* Elemento decorativo opcional */}

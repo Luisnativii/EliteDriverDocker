@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import ResponsiveImage from '../common/ResponsiveImage';
 
-const VehicleImageGallery = ({ mainImage, imageUrls = [] }) => {
+const VehicleImageGallery = ({ mainImage, imageUrls = [], vehicleName = 'Vehículo' }) => {
     const allImages = [mainImage, ...imageUrls].filter(Boolean);
     const [selectedIndex, setSelectedIndex] = useState(0);
     const selectedImage = allImages[selectedIndex] || null;
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+    const imageLabel = vehicleName || 'Vehículo';
 
 
     useEffect(() => {
@@ -31,7 +33,7 @@ const VehicleImageGallery = ({ mainImage, imageUrls = [] }) => {
     return (
         <div className="bg-gray-100">
             {/* Imagen principal con flechas */}
-            <div className="relative h-64 flex items-center justify-center bg-gray-200 overflow-hidden">
+            <div className="relative aspect-[4/3] w-full flex items-center justify-center bg-gray-200 overflow-hidden">
                 {selectedImage ? (
                     <div className="relative w-full h-full flex items-center justify-center">
                         {/* Flecha izquierda */}
@@ -48,9 +50,10 @@ const VehicleImageGallery = ({ mainImage, imageUrls = [] }) => {
                         )}
 
                         {/* Imagen principal */}
-                        <img
+                        <ResponsiveImage
                             src={selectedImage}
-                            alt="Vista ampliada"
+                            alt={`${imageLabel}, imagen ${selectedIndex + 1}`}
+                            sizes="(min-width: 1280px) 576px, (min-width: 1024px) 50vw, 100vw"
                             onClick={() => setIsLightboxOpen(true)}
                             className="h-full w-full object-cover transition-all duration-300 cursor-zoom-in"
                         />
@@ -85,13 +88,14 @@ const VehicleImageGallery = ({ mainImage, imageUrls = [] }) => {
             {allImages.length > 1 && (
                 <div className="flex overflow-x-auto gap-2 p-2 bg-white border-t border-gray-200 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200">
                     {allImages.map((url, idx) => (
-                        <img
+                        <ResponsiveImage
                             key={idx}
                             src={url}
+                            sizes="112px"
                             onClick={() => setSelectedIndex(idx)}
-                            className={`h-20 w-28 object-cover rounded cursor-pointer border-2 transition-all duration-200 ${selectedIndex === idx ? 'border-red-500 scale-105' : 'border-transparent hover:border-red-300'
+                            className={`h-20 aspect-[4/3] object-cover rounded cursor-pointer border-2 transition-all duration-200 ${selectedIndex === idx ? 'border-red-500 scale-105' : 'border-transparent hover:border-red-300'
                                 }`}
-                            alt={`Miniatura ${idx + 1}`}
+                            alt={`Miniatura ${imageLabel}, imagen ${idx + 1}`}
                         />
                     ))}
                 </div>
@@ -119,9 +123,10 @@ const VehicleImageGallery = ({ mainImage, imageUrls = [] }) => {
 
                         {/* Imagen con zoom */}
                         <div className="overflow-auto max-h-[90vh] max-w-[90vw]">
-                            <img
+                            <ResponsiveImage
                                 src={selectedImage}
-                                alt="Vista ampliada"
+                                alt={`${imageLabel}, imagen ${selectedIndex + 1}`}
+                                sizes="(min-width: 1280px) 900px, 90vw"
                                 className="object-contain rounded-lg shadow-2xl transition-transform duration-300"
                             />
                         </div>

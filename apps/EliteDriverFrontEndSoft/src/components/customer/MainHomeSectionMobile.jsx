@@ -1,12 +1,20 @@
 import CarroPaginaHomeBanner from "@/assets/jpg/CarroPaginaHomeBanner.jpg";
 import DateForm from "@/components/forms/DateForm.jsx";
+import ResponsiveImage from "../common/ResponsiveImage";
 
 export const MainHomeSectionMobile = () => {
   return(
       <>
-          <section className="relative min-h-[100svh] bg-cover bg-center flex items-center justify-between pt-28 pb-10 px-4 sm:px-8
-           font-montserrat"
-                   style={{ backgroundImage: `url(${CarroPaginaHomeBanner})` }}>
+          <section className="relative min-h-[100svh] flex items-center justify-between pt-28 pb-10 px-4 sm:px-8
+           font-montserrat">
+              <ResponsiveImage
+                  src={CarroPaginaHomeBanner}
+                  alt=""
+                  sizes="(max-width: 1023px) 120vh, 100vw"
+                  className="absolute inset-0 w-full h-full object-cover"
+                  pictureClassName="absolute inset-0 block h-full w-full"
+                  aria-hidden="true"
+              />
               {/* Overlay para mejorar legibilidad */}
               <div className="absolute inset-0 bg-black/30"></div>
 

@@ -11,6 +11,7 @@ const VehicleFactDetail = ({ vehicle }) => {
             <VehicleImageGallery
                 mainImage={vehicle.mainImageUrl} 
                 imageUrls={vehicle.listImageUrls}
+                vehicleName={vehicle.name}
             />
             {/* Información del vehículo */}
             <div className="p-6">

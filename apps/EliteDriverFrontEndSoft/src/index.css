@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap');
+@import "@fontsource-variable/montserrat/wght.css";
 @import "tw-animate-css";
 @import "tailwindcss";
 
@@ -9,7 +9,7 @@
   --border-radius-md: 8px;
   --border-radius-lg: 25px;
 
-  --font-family-base: "Montserrat", sans-serif;
+  --font-family-base: "Montserrat Variable", sans-serif;
   --font-family-prueba: "Playfair Display", serif;
   --h1: 20px;
   --h2: 16px;
