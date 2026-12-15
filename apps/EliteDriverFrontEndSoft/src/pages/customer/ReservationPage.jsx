@@ -13,8 +13,8 @@ const ReservationPage = () => {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-                    <p className="mt-4 text-gray-600">Cargando...</p>
+                    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-neutral-800 mx-auto"></div>
+                    <p className="mt-4 text-neutral-700">Cargando...</p>
                 </div>
             </div>
         );
@@ -30,7 +30,7 @@ const ReservationPage = () => {
                     {isVehicleNotFound && (
                         <Link
                             to="/customer/vehicles"
-                            className="mt-4 inline-flex min-h-11 items-center rounded-lg px-5 py-2 font-medium text-blue-700 underline hover:text-blue-900"
+                            className="mt-4 inline-flex min-h-11 items-center rounded-lg px-5 py-2 font-medium text-neutral-900 underline hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ivory-50)]"
                         >
                             Volver a vehículos
                         </Link>
@@ -49,14 +49,14 @@ const ReservationPage = () => {
     };
 
     return (
-        <div className="min-h-screen pt-24 pb-10 px-4 sm:px-5 bg-gray-50">
+        <div className="min-h-screen pt-24 pb-10 px-4 sm:px-5 bg-[var(--ivory-50)] text-[var(--ink-900)]">
             <div className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8">
-                <button onClick={() => navigate('/customer/vehicles')} className="min-h-11 text-sm text-gray-600 hover:text-gray-900 mb-4">
+                <button onClick={() => navigate('/customer/vehicles')} className="min-h-11 text-sm text-[var(--ink-700)] hover:text-[var(--ink-900)] mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-900)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ivory-50)]">
                     ← Volver a vehículos
                 </button>
                 <div className="mb-6">
-                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Reservar Vehículo</h1>
-                    <p className="text-sm text-gray-600 mt-1">Elige fechas, revisa el total con IVA incluido y verifica la disponibilidad de pago antes de confirmar.</p>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ink-900)]">Reservar Vehículo</h1>
+                    <p className="text-sm text-[var(--ink-700)] mt-1">Elige fechas, revisa el total con IVA incluido y verifica la disponibilidad de pago antes de confirmar.</p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
