@@ -39,9 +39,9 @@ export default function RentalDateInput({
     const updateSegment = (part, nextPart) => {
         const nextSegments = { ...segments, [part]: nextPart };
         setSegments(nextSegments);
-        const complete = Object.values(nextSegments).every(Boolean);
+        const complete = nextSegments.year.length === 4 && nextSegments.month && nextSegments.day;
         const nextValue = complete
-            ? `${nextSegments.year.padStart(4, '0')}-${nextSegments.month.padStart(2, '0')}-${nextSegments.day.padStart(2, '0')}`
+            ? `${nextSegments.year}-${nextSegments.month.padStart(2, '0')}-${nextSegments.day.padStart(2, '0')}`
             : '';
 
         if (!complete) {
@@ -94,7 +94,7 @@ export default function RentalDateInput({
                                     min={minValue}
                                     max={max}
                                     step={1}
-                                    value={segments[part] && part !== 'year' ? segments[part].padStart(2, '0') : segments[part]}
+                                    value={segments[part]}
                                     disabled={disabled}
                                     aria-label={`${label}, ${partLabel.toLowerCase()}`}
                                     aria-invalid={invalid || Boolean(segmentError)}

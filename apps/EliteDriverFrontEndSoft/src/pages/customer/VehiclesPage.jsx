@@ -135,7 +135,9 @@ const VehicleCard = ({ vehicle, isFiltered = false, isReserved = false }) => {
                 {hasImages && (
                     <ResponsiveImage
                         src={currentImage}
-                        alt={vehicle.name}
+                        alt={hasMultipleImages
+                            ? `${vehicle.name}, ${currentImageIndex === 0 ? 'foto principal' : `foto adicional ${currentImageIndex}`}`
+                            : vehicle.name}
                         sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
                         loading="lazy"
                         decoding="async"

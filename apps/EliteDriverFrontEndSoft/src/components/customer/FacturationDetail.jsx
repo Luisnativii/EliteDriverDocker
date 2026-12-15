@@ -44,7 +44,9 @@ function evaluateVehicleAvailability(data, vehicleId) {
 const FacturationDetail = ({ vehicle }) => {
     const { user } = useAuth();
     const { createReservation, isLoading } = useReservation();
-    const { startDate, endDate, setStartDate, setEndDate } = useDateContext();
+    const { startDate: selectedStartDate, endDate: selectedEndDate, updateDates } = useDateContext();
+    const [startDate, setStartDate] = useState(selectedStartDate);
+    const [endDate, setEndDate] = useState(selectedEndDate);
     const [errors, setErrors] = useState([]);
     const [createdReservationId, setCreatedReservationId] = useState(null);
     const [paymentLoading, setPaymentLoading] = useState(false);
@@ -55,7 +57,11 @@ const FacturationDetail = ({ vehicle }) => {
     const navigate = useNavigate();
     const paymentAvailability = usePaymentAvailability();
 
-    const todayLocal = rentalToday;
+    const today = rentalToday();
+    const startDateError = startDate && startDate < today ? 'La fecha de entrega debe ser hoy o posterior.' : '';
+    const endDateError = startDate && endDate && endDate <= startDate
+        ? 'La devolución debe ser posterior a la entrega.'
+        : '';
     const errorRef = useRef(null);
     const selectionKey = JSON.stringify([String(vehicle?.id || ''), startDate, endDate]);
     const selectionKeyRef = useRef(selectionKey);
@@ -196,8 +202,18 @@ const FacturationDetail = ({ vehicle }) => {
 
 
 
-    const handleStartDateChange = value => { setErrors([]); setCreatedReservationId(null); setStartDate(value); };
-    const handleEndDateChange = value => { setErrors([]); setCreatedReservationId(null); setEndDate(value); };
+    const handleStartDateChange = value => {
+        setErrors([]);
+        setCreatedReservationId(null);
+        setStartDate(value);
+        updateDates(value, endDate);
+    };
+    const handleEndDateChange = value => {
+        setErrors([]);
+        setCreatedReservationId(null);
+        setEndDate(value);
+        updateDates(startDate, value);
+    };
     // Flujo: verifica disponibilidad de pago; si Wompi está activo crea + paga, si está desactivado solo crea retención explícita.
     const handleReservation = async () => {
         setErrors([]);
@@ -346,9 +362,12 @@ const FacturationDetail = ({ vehicle }) => {
                         value={startDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
                         onChange={handleStartDateChange}
-                        min={todayLocal()}
+                        min={today}
+                        invalid={Boolean(startDateError)}
+                        describedBy={startDateError ? "startDate-error" : undefined}
                         inputClassName="w-full min-h-11 min-w-0 text-base px-2 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
                     />
+                    {startDateError && <p id="startDate-error" className="mt-1 text-sm text-red-800">{startDateError}</p>}
                 </div>
 
                 {/* Fecha de fin */}
@@ -361,9 +380,12 @@ const FacturationDetail = ({ vehicle }) => {
                         value={endDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
                         onChange={handleEndDateChange}
-                        min={startDate || todayLocal()}
+                        min={startDate > today ? startDate : today}
+                        invalid={Boolean(endDateError)}
+                        describedBy={endDateError ? "endDate-error" : undefined}
                         inputClassName="w-full min-h-11 min-w-0 text-base px-2 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
                     />
+                    {endDateError && <p id="endDate-error" className="mt-1 text-sm text-red-800">{endDateError}</p>}
                 </div>
 
                 <section aria-labelledby="reservation-quote-title" className="rounded-xl border border-[var(--line-light)] bg-[var(--ivory-50)] p-4">
