@@ -1,8 +1,9 @@
 import React, { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDateContext } from '../../context/DateContext';
-import { formatRentalDate, rentalToday } from '../../utils/rentalDates.js';
+import { rentalToday } from '../../utils/rentalDates.js';
 import { evaluateRentalDateInput } from '../../utils/rentalSelection.js';
+import RentalDateInput from './RentalDateInput.jsx';
 
 const DateForm = ({ variant = 'default', onSearch }) => {
   const navigate = useNavigate();
@@ -150,29 +151,24 @@ const DateForm = ({ variant = 'default', onSearch }) => {
   }) => {
     const inputId = `${fieldId}-${name}`;
     const errorId = `${inputId}-error`;
-    const formattedId = `${inputId}-formatted`;
     const describedBy = [
       error && errorId,
-      formattedId,
       fallbackDescribedBy,
     ].filter(Boolean).join(' ');
 
     return (
       <div className={wrapperClassName}>
-        <label htmlFor={inputId} className={styles.label}>{label}</label>
-        <input
+        <p className={styles.label}>{label}</p>
+        <RentalDateInput
           id={inputId}
-          type="date"
+          label={label.replace(/:$/, '')}
           value={value}
-          onChange={(e) => handleDateChange(name, e.target.value)}
+          onChange={(nextValue) => handleDateChange(name, nextValue)}
           min={min}
-          aria-invalid={Boolean(error)}
-          aria-describedby={describedBy}
-          className={`${styles.input} ${error ? 'border-amber-300 ring-1 ring-amber-300/70' : ''}`}
+          invalid={Boolean(error)}
+          describedBy={describedBy}
+          inputClassName={`${styles.input} ${error ? 'border-amber-300 ring-1 ring-amber-300/70' : ''}`}
         />
-        <p id={formattedId} className="mt-1 text-xs text-white/80">
-          Fecha (El Salvador): {value ? formatRentalDate(value) : 'sin seleccionar'}
-        </p>
         {error && (
           <p id={errorId} role="alert" className="mt-1 text-xs text-amber-200">
             {error}

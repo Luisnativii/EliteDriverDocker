@@ -6,7 +6,8 @@ import { useReservation } from '../../hooks/useReservations';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { formatRentalDate, rentalToday } from '../../utils/rentalDates.js';
+import { rentalToday } from '../../utils/rentalDates.js';
+import RentalDateInput from '../forms/RentalDateInput.jsx';
 import { usePaymentAvailability } from '../../hooks/usePaymentAvailability';
 import { PAYMENT_AVAILABILITY_STATUS, getDetailPaymentPresentation } from '../../utils/paymentAvailability';
 
@@ -337,42 +338,30 @@ const FacturationDetail = ({ vehicle }) => {
 
                 {/* Fecha de inicio */}
                 <div>
-                    <label htmlFor="startDate" className="block text-sm font-medium text-[var(--ink-700)] mb-2">
-                        Fecha de Inicio
-                    </label>
-                    <input
-                        type="date"
+                    <RentalDateInput
                         id="startDate"
-                        aria-describedby="startDate-formatted"
+                        label="Fecha de Inicio"
+                        labelClassName="mb-2 block text-sm font-medium text-[var(--ink-700)]"
                         value={startDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
-                        onChange={(e) => { handleStartDateChange(e.target.value); }}
+                        onChange={handleStartDateChange}
                         min={todayLocal()}
-                        className="w-full min-h-11 min-w-0 text-base px-3 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
+                        inputClassName="w-full min-h-11 min-w-0 text-base px-2 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
                     />
-                    <p id="startDate-formatted" className="mt-1 text-xs text-gray-500">
-                        Fecha (El Salvador): {startDate ? formatRentalDate(startDate) : 'sin seleccionar'}
-                    </p>
                 </div>
 
                 {/* Fecha de fin */}
                 <div>
-                    <label htmlFor="endDate" className="block text-sm font-medium text-[var(--ink-700)] mb-2">
-                        Fecha de Fin
-                    </label>
-                    <input
-                        type="date"
+                    <RentalDateInput
                         id="endDate"
-                        aria-describedby="endDate-formatted"
+                        label="Fecha de Fin"
+                        labelClassName="mb-2 block text-sm font-medium text-[var(--ink-700)]"
                         value={endDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
-                        onChange={(e) => { handleEndDateChange(e.target.value); }}
+                        onChange={handleEndDateChange}
                         min={startDate || todayLocal()}
-                        className="w-full min-h-11 min-w-0 text-base px-3 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
+                        inputClassName="w-full min-h-11 min-w-0 text-base px-2 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
                     />
-                    <p id="endDate-formatted" className="mt-1 text-xs text-gray-500">
-                        Fecha (El Salvador): {endDate ? formatRentalDate(endDate) : 'sin seleccionar'}
-                    </p>
                 </div>
 
                 <section aria-labelledby="reservation-quote-title" className="rounded-xl border border-[var(--line-light)] bg-[var(--ivory-50)] p-4">
