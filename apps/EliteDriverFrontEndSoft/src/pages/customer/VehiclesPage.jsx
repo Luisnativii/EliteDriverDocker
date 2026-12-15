@@ -329,15 +329,13 @@ const VehiclesPage = () => {
     const availableVehicles = filteredVehicles.filter(v => !reservedVehicleIds.includes(v.id));
     const reservedVehicles = filteredVehicles.filter(v => reservedVehicleIds.includes(v.id));
 
-    // Manejo de estados de carga y error
-    if (loading || availabilityLoading) {
+    // Manejo de estados de carga y error (solo pantalla completa en carga inicial para conservar el foco en los filtros)
+    if (loading) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-neutral-800 via-neutral-900 to-black px-4 sm:px-6 pt-24 pb-10 flex items-center justify-center">
                 <div className="text-center bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4" aria-hidden="true"></div>
-                    <p className="text-white">
-                        {availabilityLoading ? 'Verificando disponibilidad...' : 'Cargando vehículos...'}
-                    </p>
+                    <p className="text-white">Cargando vehículos...</p>
                 </div>
             </div>
         );
@@ -439,6 +437,9 @@ const VehiclesPage = () => {
                             Mostrando disponibilidad del {formatDate(startDate)} al {formatDate(endDate)}
                         </p>
                     </div>
+                    {availabilityLoading && (
+                        <p role="status" className="text-blue-200 text-sm mt-2">Verificando disponibilidad...</p>
+                    )}
                     {availabilityError && (
                         <p className="text-amber-200 text-sm mt-2">{availabilityError}</p>
                     )}

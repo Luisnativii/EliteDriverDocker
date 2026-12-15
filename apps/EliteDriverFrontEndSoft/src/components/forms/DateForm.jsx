@@ -1,14 +1,54 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDateContext } from '../../context/DateContext';
 import { rentalToday } from '../../utils/rentalDates.js';
+import { evaluateRentalDateInput } from '../../utils/rentalSelection.js';
 
 const DateForm = ({ variant = 'default', onSearch }) => {
   const navigate = useNavigate();
   const fieldId = useId();
-  const { startDate, endDate, setStartDate, setEndDate } = useDateContext();
+  const { startDate, endDate, updateDates } = useDateContext();
+  const [startDraft, setStartDraft] = useState(startDate || '');
+  const [endDraft, setEndDraft] = useState(endDate || '');
+  const [startError, setStartError] = useState('');
+  const [endError, setEndError] = useState('');
 
   const todayLocal = rentalToday;
+
+  useEffect(() => {
+    if (startDate) {
+      setStartDraft(startDate);
+      setStartError('');
+    } else if (!startError) {
+      setStartDraft('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startDate]);
+
+  useEffect(() => {
+    if (endDate) {
+      setEndDraft(endDate);
+      setEndError('');
+    } else if (!endError && !startError) {
+      setEndDraft('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endDate]);
+
+  const handleDateChange = (field, value) => {
+    const result = evaluateRentalDateInput({
+      field,
+      value,
+      startDate: startDraft,
+      endDate: endDraft,
+      today: todayLocal(),
+    });
+    setStartDraft(result.startDraft);
+    setEndDraft(result.endDraft);
+    setStartError(result.startError);
+    setEndError(result.endError);
+    updateDates(result.nextSelection.startDate, result.nextSelection.endDate);
+  };
 
   const handleSearch = () => {
     if (!startDate || !endDate || endDate <= startDate) return;
@@ -72,7 +112,7 @@ const DateForm = ({ variant = 'default', onSearch }) => {
   };
 
   const vehiclesStyles = {
-    container: 'grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 w-full md:flex md:items-center md:gap-4 md:w-auto',
+    container: 'grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 w-full md:flex md:items-start md:gap-4 md:w-auto',
     title: 'text-white text-sm font-medium',
     label: 'text-white font-medium text-xs block mb-1',
     input: `
@@ -97,44 +137,63 @@ const DateForm = ({ variant = 'default', onSearch }) => {
       ? homeStyles
       : vehiclesStyles;
 
-  // 🔒 Bloquear escritura / pegado (solo usar calendario)
-  const preventTyping = (e) => {
-    if (e.key !== 'Tab') {
-      e.preventDefault();
-    }
+  const statusId = variant === 'vehicles' ? undefined : `${fieldId}-status`;
+
+  const renderDateField = ({
+    name,
+    label,
+    value,
+    min,
+    error,
+    fallbackDescribedBy,
+    wrapperClassName,
+  }) => {
+    const inputId = `${fieldId}-${name}`;
+    const errorId = `${inputId}-error`;
+    const describedBy = error ? errorId : fallbackDescribedBy;
+
+    return (
+      <div className={wrapperClassName}>
+        <label htmlFor={inputId} className={styles.label}>{label}</label>
+        <input
+          id={inputId}
+          type="date"
+          value={value}
+          onChange={(e) => handleDateChange(name, e.target.value)}
+          min={min}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
+          className={`${styles.input} ${error ? 'border-amber-300 ring-1 ring-amber-300/70' : ''}`}
+        />
+        {error && (
+          <p id={errorId} role="alert" className="mt-1 text-xs text-amber-200">
+            {error}
+          </p>
+        )}
+      </div>
+    );
   };
 
   // Variante vehicles (horizontal)
   if (variant === 'vehicles') {
     return (
       <div className={styles.container}>
-        <div className="min-w-0">
-          <label htmlFor={`${fieldId}-start`} className={styles.label}>Desde:</label>
-          <input
-            id={`${fieldId}-start`}
-            type="date"
-            value={startDate || ''}
-            onChange={(e) => setStartDate(e.target.value)}
-            min={todayLocal()}
-            onKeyDown={preventTyping}
-            onPaste={(e) => e.preventDefault()}
-            className={styles.input}
-          />
-        </div>
-
-        <div className="min-w-0">
-          <label htmlFor={`${fieldId}-end`} className={styles.label}>Hasta:</label>
-          <input
-            id={`${fieldId}-end`}
-            type="date"
-            value={endDate || ''}
-            onChange={(e) => setEndDate(e.target.value)}
-            min={startDate || todayLocal()}
-            onKeyDown={preventTyping}
-            onPaste={(e) => e.preventDefault()}
-            className={styles.input}
-          />
-        </div>
+        {renderDateField({
+          name: 'start',
+          label: 'Desde:',
+          value: startDraft,
+          min: todayLocal(),
+          error: startError,
+          wrapperClassName: 'min-w-0',
+        })}
+        {renderDateField({
+          name: 'end',
+          label: 'Hasta:',
+          value: endDraft,
+          min: startDate || todayLocal(),
+          error: endError,
+          wrapperClassName: 'min-w-0',
+        })}
       </div>
     );
   }
@@ -149,39 +208,29 @@ const DateForm = ({ variant = 'default', onSearch }) => {
           className={
             variant === 'homeMobile'
               ? 'flex flex-col gap-3'
-              : 'flex items-center gap-4'
+              : 'flex items-start gap-4'
           }
         >
-          <div className="flex-1 w-full">
-            <label htmlFor={`${fieldId}-start`} className={styles.label}>Desde:</label>
-            <input
-              id={`${fieldId}-start`}
-              type="date"
-              value={startDate || ''}
-              onChange={(e) => setStartDate(e.target.value)}
-              min={todayLocal()}
-              onKeyDown={preventTyping}
-              onPaste={(e) => e.preventDefault()}
-              className={styles.input}
-            />
-          </div>
-
-          <div className="flex-1 w-full">
-            <label htmlFor={`${fieldId}-end`} className={styles.label}>Hasta:</label>
-            <input
-              id={`${fieldId}-end`}
-              type="date"
-              value={endDate || ''}
-              onChange={(e) => setEndDate(e.target.value)}
-              min={startDate || todayLocal()}
-              onKeyDown={preventTyping}
-              onPaste={(e) => e.preventDefault()}
-              className={styles.input}
-            />
-          </div>
+          {renderDateField({
+            name: 'start',
+            label: 'Desde:',
+            value: startDraft,
+            min: todayLocal(),
+            error: startError,
+            wrapperClassName: 'flex-1 w-full',
+          })}
+          {renderDateField({
+            name: 'end',
+            label: 'Hasta:',
+            value: endDraft,
+            min: startDate || todayLocal(),
+            error: endError,
+            fallbackDescribedBy: statusId,
+            wrapperClassName: 'flex-1 w-full',
+          })}
         </div>
 
-        <p role="status" className="text-sm text-white/90">Elige la devolución después de la entrega.</p>
+        <p id={statusId} role="status" className="text-sm text-white/90">Elige la devolución después de la entrega.</p>
         <button disabled={!startDate || !endDate || endDate <= startDate} onClick={handleSearch} className={`${styles.button} min-h-11`}>
           Buscar Vehículos
         </button>
