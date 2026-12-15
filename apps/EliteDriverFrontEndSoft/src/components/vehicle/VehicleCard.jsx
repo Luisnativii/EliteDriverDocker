@@ -15,6 +15,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import ResponsiveImage from '../common/ResponsiveImage';
 
 /**
  * Componente de tarjeta de vehículo.
@@ -169,12 +170,13 @@ const VehicleCard = ({ vehicle, onEdit, onRefresh, isAdmin = false }) => {
       >
 
         {/* Imagen principal con overlay gradient */}
-        <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 h-56 overflow-hidden">
+        <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 aspect-[4/3] overflow-hidden">
           {vehicle.mainImageUrl ? (
             <>
-              <img
+              <ResponsiveImage
                 src={vehicle.mainImageUrl}
                 alt={vehicle.name}
+                sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
                 className="w-full h-full object-cover"
                 onError={(e) => (e.target.src = "/images/vehicle-placeholder.jpg")}
               />
@@ -217,11 +219,12 @@ const VehicleCard = ({ vehicle, onEdit, onRefresh, isAdmin = false }) => {
                 <ChevronRight className="w-5 h-5" />
               </button>
 
-              <div className="absolute bottom-4 right-4 w-24 h-20 rounded-xl overflow-hidden border-2 border-white shadow-2xl ring-2 ring-white/50 transition-transform duration-300 hover:scale-110">
-                <img
+              <div className="absolute bottom-4 right-4 w-24 aspect-[4/3] rounded-xl overflow-hidden border-2 border-white shadow-2xl ring-2 ring-white/50 transition-transform duration-300 hover:scale-110">
+                <ResponsiveImage
                   src={vehicle.listImageUrls[currentIndex]}
+                  sizes="96px"
                   className="w-full h-full object-cover"
-                  alt="preview"
+                  alt={`${vehicle.name}, imagen ${currentIndex + 1}`}
                   onError={(e) => (e.target.src = "/images/vehicle-placeholder.jpg")}
                 />
               </div>

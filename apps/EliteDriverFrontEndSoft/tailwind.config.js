@@ -15,7 +15,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        montserrat: ["Montserrat", "sans-serif"],
+        montserrat: ["Montserrat Variable", "sans-serif"],
       },
       fontSize: {
         h1: "var(--h1)",

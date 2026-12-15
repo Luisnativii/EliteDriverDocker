@@ -75,7 +75,7 @@ const HoldExpiredPanel = ({
                   onClick={() => onChooseAlternative(v)}
                   className="w-full h-full text-left rounded-xl bg-white/5 border border-white/10 hover:border-red-400/40 hover:bg-white/10 active:scale-[0.99] transition overflow-hidden"
                 >
-                  <div className="aspect-[16/9] bg-neutral-900">
+                  <div className="aspect-[4/3] bg-neutral-900">
                     {v.mainImageUrl && v.mainImageUrl !== 'null' ? (
                       <img
                         src={v.mainImageUrl}

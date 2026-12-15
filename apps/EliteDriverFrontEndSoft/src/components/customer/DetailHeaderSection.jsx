@@ -1,4 +1,5 @@
 import React from "react";
+import ResponsiveImage from "../common/ResponsiveImage";
 
 const DetailHeaderSection = ({ vehicleData, onBack }) => (
      <section className="bg-neutral-200 text-black pt-24 pb-10 px-4 sm:px-5">
@@ -40,9 +41,10 @@ const DetailHeaderSection = ({ vehicleData, onBack }) => (
                         </div>
 
                         <div className="flex-1 w-full flex justify-center rounded-2xl overflow-hidden shadow-2xl">
-                            <img
+                            <ResponsiveImage
                                 src={vehicleData.image}
                                 alt={`Vehículo ${vehicleData.title} en alquiler`}
+                                sizes="(min-width: 1280px) 576px, (min-width: 1024px) 50vw, 100vw"
                                 loading="lazy"
                                 decoding="async"
                                 className="w-full aspect-[4/3] object-cover"

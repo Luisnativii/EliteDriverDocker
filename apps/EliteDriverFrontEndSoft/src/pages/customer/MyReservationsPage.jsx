@@ -83,7 +83,7 @@ export default function MyReservationPage() {
                     const isReturning = res.id === returnedId;
                     return <article key={res.id} className={`min-w-0 bg-white/10 border rounded-2xl p-4 shadow-lg ${isReturning ? 'border-red-400/70' : 'border-white/20'}`}>
                         {isReturning && <p className="text-sm text-red-200 mb-3">Seguimiento de tu pago en Wompi</p>}
-                        <div className="relative w-full h-40 overflow-hidden rounded-xl mb-4 bg-neutral-800">
+                        <div className="relative w-full aspect-[4/3] overflow-hidden rounded-xl mb-4 bg-neutral-800">
                             <Car className="absolute inset-0 m-auto w-16 h-16 text-neutral-600" aria-hidden="true" />
                             {vehicle.mainImageUrl && <img src={vehicle.mainImageUrl} alt={vehicle.name || 'Vehículo'}
                                 className="relative h-full w-full object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} />}
