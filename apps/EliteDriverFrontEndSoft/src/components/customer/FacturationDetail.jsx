@@ -19,6 +19,10 @@ const FacturationDetail = ({ vehicle }) => {
     const [errors, setErrors] = useState([]);
     const [createdReservationId, setCreatedReservationId] = useState(null);
     const [paymentLoading, setPaymentLoading] = useState(false);
+    const [vehicleAvailability, setVehicleAvailability] = useState({
+        status: 'loading',
+        reason: '',
+    });
     const navigate = useNavigate();
     const paymentAvailability = usePaymentAvailability();
 
@@ -26,7 +30,7 @@ const FacturationDetail = ({ vehicle }) => {
     const errorRef = useRef(null);
     const { days: totalDays, totalPrice } = ReservationService.calculateTotalPrice(startDate, endDate, vehicle?.pricePerDay ?? vehicle?.price);
     const validation = ReservationService.validateReservation({ vehicleId: vehicle?.id, startDate, endDate });
-    const presentation = getDetailPaymentPresentation({
+    const paymentPresentation = getDetailPaymentPresentation({
         availabilityStatus: paymentAvailability.status,
         availabilityReason: paymentAvailability.reason,
         availabilityError: paymentAvailability.error,
@@ -35,6 +39,54 @@ const FacturationDetail = ({ vehicle }) => {
         isSubmitting: isLoading || paymentLoading,
         totalPrice,
     });
+
+    let presentation = paymentPresentation;
+    if (vehicleAvailability.status === 'loading') {
+        presentation = {
+            ...paymentPresentation,
+            bannerTone: 'loading',
+            bannerTitle: 'Verificando disponibilidad del vehículo…',
+            bannerMessage: 'Comprobando bloqueos y retenciones para las fechas seleccionadas.',
+            ctaLabel: 'Verificando disponibilidad…',
+            ctaDisabled: true,
+            canSubmit: false,
+            actionMode: 'none',
+        };
+    } else if (vehicleAvailability.status === 'invalid') {
+        presentation = {
+            ...paymentPresentation,
+            bannerTone: 'disabled',
+            bannerTitle: 'Rango de fechas inválido',
+            bannerMessage: vehicleAvailability.reason,
+            ctaLabel: 'Selecciona tus fechas',
+            ctaDisabled: true,
+            canSubmit: false,
+            actionMode: 'none',
+        };
+    } else if (vehicleAvailability.status === 'error') {
+        presentation = {
+            ...paymentPresentation,
+            bannerTone: 'error',
+            bannerTitle: 'No se pudo verificar la disponibilidad',
+            bannerMessage: vehicleAvailability.reason,
+            ctaLabel: 'Disponibilidad no verificada',
+            ctaDisabled: true,
+            canSubmit: false,
+            actionMode: 'none',
+        };
+    } else if (vehicleAvailability.status === 'unavailable') {
+        presentation = {
+            ...paymentPresentation,
+            bannerTone: 'disabled',
+            bannerTitle: 'Vehículo no disponible',
+            bannerMessage: vehicleAvailability.reason,
+            ctaLabel: 'Fechas no disponibles',
+            ctaDisabled: true,
+            canSubmit: false,
+            actionMode: 'none',
+        };
+    }
+
     const finalStep = presentation.stepLabel;
     const step = paymentLoading || isLoading ? finalStep : validation.isValid ? 'Resumen' : 'Fechas';
     useEffect(() => {
@@ -48,10 +100,55 @@ const FacturationDetail = ({ vehicle }) => {
         setCreatedReservationId(null);
     }, [vehicle?.id]);
 
+    useEffect(() => {
+        let active = true;
+
+        if (!vehicle?.id) {
+            setVehicleAvailability({ status: 'invalid', reason: 'No se pudo obtener la información del vehículo.' });
+            return () => { active = false; };
+        }
+        if (!validation.isValid) {
+            setVehicleAvailability({
+                status: 'invalid',
+                reason: 'Selecciona una entrega válida y una devolución posterior.',
+            });
+            return () => { active = false; };
+        }
+
+        setVehicleAvailability({ status: 'loading', reason: '' });
+        ReservationService.getAvailability(startDate, endDate)
+            .then(data => {
+                if (!active) return;
+                const matches = (Array.isArray(data) ? data : [])
+                    .filter(item => String(item.vehicleId) === String(vehicle.id));
+                if (matches.length === 0) {
+                    setVehicleAvailability({ status: 'available', reason: '' });
+                    return;
+                }
+
+                const statuses = matches.map(item => String(item.status || '').toUpperCase());
+                const reason = statuses.includes('OUT_OF_SERVICE')
+                    ? 'Este vehículo está fuera de servicio para el rango seleccionado.'
+                    : statuses.includes('PENDING')
+                        ? 'Otro cliente mantiene una retención PENDING para este rango de fechas.'
+                        : 'Este vehículo ya está reservado o retenido para las fechas seleccionadas.';
+                setVehicleAvailability({ status: 'unavailable', reason });
+            })
+            .catch(error => {
+                if (!active) return;
+                setVehicleAvailability({
+                    status: 'error',
+                    reason: error?.message || 'No se pudo verificar la disponibilidad. Intenta nuevamente.',
+                });
+            });
+
+        return () => { active = false; };
+    }, [vehicle?.id, startDate, endDate, validation.isValid]);
 
 
-    const handleStartDateChange = value => { setErrors([]); setStartDate(value); };
-    const handleEndDateChange = value => { setErrors([]); setEndDate(value); };
+
+    const handleStartDateChange = value => { setErrors([]); setCreatedReservationId(null); setStartDate(value); };
+    const handleEndDateChange = value => { setErrors([]); setCreatedReservationId(null); setEndDate(value); };
     // Flujo: verifica disponibilidad de pago; si Wompi está activo crea + paga, si está desactivado solo crea retención explícita.
     const handleReservation = async () => {
         setErrors([]);
@@ -87,6 +184,35 @@ const FacturationDetail = ({ vehicle }) => {
 
         try {
             setPaymentLoading(true);
+
+            // Revalidar justo antes del CTA: evita pagar con datos obsoletos si
+            // otro cliente acaba de retener el vehículo o fue bloqueado.
+            let liveAvailability;
+            try {
+                liveAvailability = await ReservationService.getAvailability(startDate, endDate);
+            } catch (error) {
+                const liveError = error?.message || 'No se pudo verificar la disponibilidad. Intenta nuevamente.';
+                setVehicleAvailability({ status: 'error', reason: liveError });
+                setErrors([liveError]);
+                toast.error(liveError);
+                return;
+            }
+            const liveMatches = (Array.isArray(liveAvailability) ? liveAvailability : [])
+                .filter(item => String(item.vehicleId) === String(vehicle.id));
+            if (liveMatches.length > 0) {
+                const statuses = liveMatches.map(item => String(item.status || '').toUpperCase());
+                const liveReason = statuses.includes('OUT_OF_SERVICE')
+                    ? 'Este vehículo está fuera de servicio para el rango seleccionado.'
+                    : statuses.includes('PENDING')
+                        ? 'Otro cliente mantiene una retención PENDING para este rango de fechas.'
+                        : 'Este vehículo ya está reservado o retenido para las fechas seleccionadas.';
+                setVehicleAvailability({ status: 'unavailable', reason: liveReason });
+                setErrors([liveReason]);
+                toast.warn(liveReason);
+                return;
+            }
+            setVehicleAvailability({ status: 'available', reason: '' });
+
             let reservationId = createdReservationId;
             if (!reservationId) {
                 const result = await createReservation(reservationData);
