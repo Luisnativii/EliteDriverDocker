@@ -10,7 +10,7 @@ const MainHomeSection = () => {
             <ResponsiveImage
                 src={CarroPaginaHomeBanner}
                 alt=""
-                sizes="(max-width: 1023px) 120vh, 100vw"
+                sizes="100vw"
                 className="absolute inset-0 w-full h-full object-cover"
                 pictureClassName="absolute inset-0 block h-full w-full"
                 aria-hidden="true"
