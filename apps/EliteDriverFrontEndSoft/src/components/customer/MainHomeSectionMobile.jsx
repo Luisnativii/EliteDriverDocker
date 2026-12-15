@@ -13,7 +13,7 @@ export const MainHomeSectionMobile = () => {
               <div className="relative z-10 flex flex-col items-center justify-between w-full mx-auto">
                   {/* Lado izquierdo - Título y subtítulo */}
                   <div className="text-center min-w-0 ">
-                      <h1 className="text-[clamp(3rem,18vw,6rem)] font-extralight text-white flex flex-col items-center pb-4">
+                      <h1 className="text-[clamp(2.5rem,12vw,5.5rem)] font-extralight text-white flex flex-col items-center pb-4">
                           <span className="block w-full text-center tracking-wider">ELITE</span>
                           <span className="block w-full text-center">DRIVE</span>
                       </h1>

@@ -87,25 +87,25 @@ const DateForm = ({ variant = 'default', onSearch }) => {
 
   const homeMobileStyles = {
     container: `
-      bg-white/10 backdrop-blur-md py-5 px-5 rounded-2xl
-      shadow-xl border border-white/20 w-full max-w-sm
-      hover:bg-white/15 transition-all duration-300
+      bg-black/40 backdrop-blur-sm py-5 px-5 rounded-2xl
+      shadow-lg border border-white/15 w-full max-w-sm
+      transition-colors duration-300
     `,
     title: 'text-white text-base font-semibold mb-4 text-center',
     label: 'text-white/90 font-medium text-xs block mb-1.5',
     input: `
       date-input
-      w-full min-w-0 bg-white/20 backdrop-blur-sm border border-white/30
+      w-full min-w-0 bg-black/25 border border-white/20
       rounded-lg px-1 py-2.5 min-h-11 text-white placeholder-white/60 text-base
       focus:outline-none focus:ring-2 focus:ring-white/50
       focus:border-transparent transition-all duration-200
-      hover:bg-white/25
+      hover:bg-white/10
     `,
     button: `
       w-full bg-gradient-to-r from-black to-neutral-700
       hover:from-black hover:to-white
       text-white font-semibold py-2.5 px-5 min-h-11 rounded-lg text-sm
-      transition-all duración-200 transform active:scale-95
+      transition-all duration-200 transform active:scale-95
       shadow-lg hover:shadow-xl
       focus:outline-none focus:ring-2 focus:ring-white/50
     `
