@@ -1,5 +1,5 @@
 // components/forms/LoginForm.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { login } from "../../services/authService";
 import { useAuth } from "../../hooks/useAuth";
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -16,8 +16,13 @@ const LoginForm = ({ onRegisterClick }) => {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const passwordInputRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    if (error && !isLoading) passwordInputRef.current?.focus();
+  }, [error, isLoading]);
 
    /**
    * Maneja el cambio de los campos del formulario (correo y contraseña).
@@ -80,7 +85,11 @@ const LoginForm = ({ onRegisterClick }) => {
       </div>
 
       {error && (
-        <div className="mb-6 p-3 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm text-center">
+        <div
+          id="login-error"
+          role="alert"
+          className="mb-6 p-3 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm text-center"
+        >
           {error}
         </div>
       )}
@@ -111,8 +120,10 @@ const LoginForm = ({ onRegisterClick }) => {
             type="password"
             id="password"
             name="password"
+            ref={passwordInputRef}
             onChange={handleChange}
             value={form.password}
+            aria-describedby={error ? 'login-error' : undefined}
             className="w-full p-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/50 transition-all duration-300"
             placeholder="••••••••"
             required
