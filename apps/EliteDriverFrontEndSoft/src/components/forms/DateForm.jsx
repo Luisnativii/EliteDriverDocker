@@ -87,9 +87,9 @@ const DateForm = ({ variant = 'default', onSearch }) => {
 
   const homeMobileStyles = {
     container: `
-      bg-[var(--graphite-900)]/95 backdrop-blur-md py-5 px-5 rounded-2xl
-      shadow-xl border border-[var(--line-dark)] w-full max-w-sm
-      transition-all duration-300
+      bg-[var(--graphite-900)]/95 backdrop-blur-sm py-5 px-5 rounded-2xl
+      shadow-lg border border-[var(--line-dark)] w-full max-w-sm
+      transition-colors duration-300
     `,
     title: 'text-white text-base font-semibold mb-4 text-center',
     label: 'text-white/90 font-medium text-xs block mb-1.5',
@@ -98,14 +98,14 @@ const DateForm = ({ variant = 'default', onSearch }) => {
       w-full min-w-0 bg-[var(--graphite-800)] border border-[var(--line-dark)]
       rounded-lg px-1 py-2.5 min-h-11 text-white placeholder-white/60 text-base
       focus:outline-none focus:ring-2 focus:ring-[var(--ivory-50)]
-      focus:border-[var(--ivory-50)] transition-all duration-200
+      focus:border-[var(--ivory-50)] transition-colors duration-200
       hover:border-white/40
     `,
     button: `
       w-full bg-[var(--brand-red)]
       hover:bg-red-800
       text-white font-semibold py-2.5 px-5 min-h-11 rounded-lg text-sm
-      transition-all duración-200 transform active:scale-95
+      transition-all duration-200 transform active:scale-95
       shadow-lg hover:shadow-xl
       focus:outline-none focus:ring-2 focus:ring-[var(--ivory-50)] focus:ring-offset-2 focus:ring-offset-[var(--graphite-900)]
     `

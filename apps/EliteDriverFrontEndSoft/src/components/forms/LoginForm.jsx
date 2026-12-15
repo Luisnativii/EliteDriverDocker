@@ -4,6 +4,13 @@ import { login } from "../../services/authService";
 import { useAuth } from "../../hooks/useAuth";
 import { useLocation, useNavigate } from 'react-router-dom';
 
+const AUTH_FIELD = 'w-full min-h-[44px] rounded-xl border bg-white/5 px-3 py-2.5 text-base text-white placeholder:text-white/50 backdrop-blur-sm transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 motion-reduce:transition-none';
+const authFieldClass = (invalid) => `${AUTH_FIELD} ${invalid
+  ? 'border-red-400/70 focus-visible:ring-red-300'
+  : 'border-white/20 focus-visible:ring-white'
+  }`;
+const AUTH_SECONDARY_BUTTON = 'w-full min-h-[44px] rounded-xl border border-white/20 bg-white/5 px-4 py-3 font-medium text-white backdrop-blur-sm transition-[color,background-color,border-color,box-shadow] duration-150 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50';
+
 /**
  * Componente de formulario de inicio de sesión.
  * Permite al usuario ingresar sus credenciales para acceder al sistema.
@@ -84,17 +91,7 @@ const LoginForm = ({ onRegisterClick }) => {
         <p className="text-white/70 text-sm">Ingresa tus credenciales</p>
       </div>
 
-      {error && (
-        <div
-          id="login-error"
-          role="alert"
-          className="mb-6 p-3 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm text-center"
-        >
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isLoading}>
         <div className="space-y-2">
           <label className="block text-white/90 text-sm font-medium" htmlFor="email">
             Correo electrónico
@@ -105,8 +102,12 @@ const LoginForm = ({ onRegisterClick }) => {
             name="email"
             onChange={handleChange}
             value={form.email}
-            className="w-full p-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/50 transition-all duration-300"
+            aria-invalid={!!error}
+            aria-describedby={error ? 'login-error' : undefined}
+            className={authFieldClass(!!error)}
             placeholder="tu@email.com"
+            autoComplete="email"
+            inputMode="email"
             required
             disabled={isLoading}
           />
@@ -123,23 +124,42 @@ const LoginForm = ({ onRegisterClick }) => {
             ref={passwordInputRef}
             onChange={handleChange}
             value={form.password}
+            aria-invalid={!!error}
             aria-describedby={error ? 'login-error' : undefined}
-            className="w-full p-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/50 transition-all duration-300"
+            className={authFieldClass(!!error)}
             placeholder="••••••••"
+            autoComplete="current-password"
             required
             disabled={isLoading}
           />
+          <div className="min-h-5">
+            {error && (
+              <p id="login-error" role="alert" className="text-red-300 text-xs leading-5">
+                {error}
+              </p>
+            )}
+          </div>
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className={`w-full mb-2 bg-gradient-to-r from-red-600 to-red-700 text-white py-3 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-red-500/50 transform transition-all duration-300 shadow-lg ${isLoading
-              ? 'opacity-50 cursor-not-allowed'
-              : 'hover:from-red-700 hover:to-red-800 hover:scale-[1.02]'
+          className={`w-full min-h-[44px] mb-2 rounded-xl bg-gradient-to-r from-red-600 to-red-700 px-4 py-3 font-medium text-white shadow-lg transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-950 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 ${isLoading
+              ? ''
+              : 'hover:from-red-700 hover:to-red-800'
             }`}
         >
-          {isLoading ? 'Iniciando sesión...' : 'Iniciar sesión'}
+          {isLoading ? (
+            <span className="inline-flex items-center justify-center gap-2">
+              <span
+                className="h-4 w-4 animate-spin motion-reduce:animate-none rounded-full border-2 border-white/40 border-t-white"
+                aria-hidden="true"
+              ></span>
+              Iniciando sesión…
+            </span>
+          ) : (
+            'Iniciar sesión'
+          )}
         </button>
 
         <div className="relative my-4">
@@ -155,7 +175,7 @@ const LoginForm = ({ onRegisterClick }) => {
           onClick={onRegisterClick}
           type="button"
           disabled={isLoading}
-          className="w-full bg-white/5 backdrop-blur-sm border border-white/20 text-white py-3 rounded-xl font-medium hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all duration-300 disabled:opacity-50"
+          className={AUTH_SECONDARY_BUTTON}
         >
           Crear nueva cuenta
         </button>
