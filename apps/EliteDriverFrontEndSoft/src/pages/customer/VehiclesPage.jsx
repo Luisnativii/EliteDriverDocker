@@ -1,5 +1,5 @@
 import { vehicleAvailabilityStatus } from '../../utils/vehicleAvailability.js';
-import { rentalToday } from '../../utils/rentalDates.js';
+import { formatRentalDate, rentalToday } from '../../utils/rentalDates.js';
 import {
     VEHICLE_FILTER_TYPES,
     getVehicleFilterLabel,
@@ -405,16 +405,6 @@ const VehiclesPage = () => {
         );
     }
 
-    const formatDate = (dateStr) => {
-        // dateStr viene yyyy-MM-dd del input, evitar desfase UTC
-        const s = String(dateStr ?? '').slice(0, 10);
-        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (m) return `${m[3]}/${m[2]}/${m[1]}`;
-        const date = new Date(s);
-        if (Number.isNaN(date.getTime())) return s;
-        return date.toLocaleDateString('es-SV', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    };
-
     return (
         <div className="min-h-screen bg-[var(--graphite-950)] text-white px-4 sm:px-6 pt-24 pb-24 md:pb-10">
             <h1 className="mx-auto w-full max-w-7xl text-2xl font-bold mb-6 text-white">Vehículos Disponibles</h1>
@@ -509,7 +499,7 @@ const VehiclesPage = () => {
                     <div className="flex items-center gap-3">
                         <Calendar className="w-5 h-5 text-[var(--ivory-100)] shrink-0" aria-hidden="true" />
                         <p className="text-[var(--ivory-100)] text-sm sm:text-base">
-                            Mostrando disponibilidad del {formatDate(startDate)} al {formatDate(endDate)}
+                            Mostrando disponibilidad del {formatRentalDate(startDate)} al {formatRentalDate(endDate)}
                         </p>
                     </div>
                     {availabilityLoading && (

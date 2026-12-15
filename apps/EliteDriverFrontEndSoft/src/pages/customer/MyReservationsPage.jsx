@@ -9,6 +9,7 @@ import { reservationStatus, paymentStatus, statusLabels } from '../../utils/rese
 import { returningReservation } from '../../utils/paymentReturn';
 import { usePaymentAvailability } from '../../hooks/usePaymentAvailability';
 import { PAYMENT_AVAILABILITY_STATUS } from '../../utils/paymentAvailability';
+import { formatRentalDate } from '../../utils/rentalDates.js';
 
 export default function MyReservationPage() {
     const { user } = useAuth();
@@ -19,14 +20,18 @@ export default function MyReservationPage() {
     const [returnedId] = useState(() => returningReservation(window.location.search, sessionStorage));
     const paymentAvailability = usePaymentAvailability();
     const updatePayment = useCallback((id, data) => {
-        setReservations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: data.paymentStatus || r.paymentStatus } : r));
+        setReservations(prev => prev.map(reservation => reservation.id === id
+            ? {
+                ...reservation,
+                paymentStatus: data.paymentStatus || reservation.paymentStatus,
+                totalPrice: data.amount ?? reservation.totalPrice,
+            }
+            : reservation));
     }, []);
     const reload = useCallback(() => {
         if (user?.id) void getReservationsByUser(user.id).then(setReservations);
     }, [user?.id, getReservationsByUser]);
     useEffect(reload, [reload]);
-    const formatDate = value => String(value).slice(0, 10).split('-').reverse().join('/');
-
     const requestCancel = id => {
         toast.info(({ closeToast }) => (
             <div className="space-y-3">
@@ -85,16 +90,19 @@ export default function MyReservationPage() {
                         </div>
                         <h2 className="text-lg font-semibold break-words">{vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(' ')}</h2>
                         <p className="text-sm text-gray-300 mt-1">Precio por día (IVA incluido): ${Number(vehicle.pricePerDay || 0).toFixed(2)}</p>
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                            <p className={`inline-block px-3 py-1.5 rounded-full text-xs font-semibold ${status === 'activa' ? 'bg-green-500/20 text-green-200' : status === 'prueba' ? 'bg-purple-500/20 text-purple-200' : 'bg-white/10 text-gray-200'}`}>
+                                {statusLabels[status] || statusLabels.desconocida}
+                            </p>
+                            <p className="font-semibold">Total: ${Number(res.totalPrice || 0).toFixed(2)} USD</p>
+                        </div>
                         <dl className="grid grid-cols-2 gap-3 mt-4 text-sm">
-                            <div><dt className="text-gray-400">Inicio</dt><dd className="font-medium mt-1">{formatDate(res.startDate)}</dd></div>
-                            <div><dt className="text-gray-400">Fin</dt><dd className="font-medium mt-1">{formatDate(res.endDate)}</dd></div>
+                            <div><dt className="text-gray-400">Inicio</dt><dd className="font-medium mt-1">{formatRentalDate(res.startDate)}</dd></div>
+                            <div><dt className="text-gray-400">Fin</dt><dd className="font-medium mt-1">{formatRentalDate(res.endDate)}</dd></div>
                         </dl>
-                        <p className={`mt-4 inline-block px-3 py-1.5 rounded-full text-xs font-semibold ${status === 'activa' ? 'bg-green-500/20 text-green-200' : status === 'prueba' ? 'bg-purple-500/20 text-purple-200' : 'bg-white/10 text-gray-200'}`}>
-                            {statusLabels[status]}
-                        </p>
                         <ReservationPayment reservationId={res.id} initialStatus={res.paymentStatus}
                             initialAmount={res.totalPrice} autoVerify={isReturning} onPaymentUpdate={updatePayment}
-                            paymentAvailability={paymentAvailability} />
+                            paymentAvailability={paymentAvailability} showSummary={false} />
                         {paymentStatus(res) === 'PENDING' && <button disabled={cancelling !== null}
                             onClick={() => requestCancel(res.id)} className="mt-4 w-full min-h-11 text-sm underline text-gray-300 hover:text-white disabled:opacity-50">
                             {cancelling === res.id ? 'Cancelando…' : 'Cancelar reserva pendiente'}
