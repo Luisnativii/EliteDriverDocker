@@ -20,7 +20,13 @@ export default function MyReservationPage() {
     const [returnedId] = useState(() => returningReservation(window.location.search, sessionStorage));
     const paymentAvailability = usePaymentAvailability();
     const updatePayment = useCallback((id, data) => {
-        setReservations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: data.paymentStatus || r.paymentStatus } : r));
+        setReservations(prev => prev.map(reservation => reservation.id === id
+            ? {
+                ...reservation,
+                paymentStatus: data.paymentStatus || reservation.paymentStatus,
+                totalPrice: data.amount ?? reservation.totalPrice,
+            }
+            : reservation));
     }, []);
     const reload = useCallback(() => {
         if (user?.id) void getReservationsByUser(user.id).then(setReservations);
