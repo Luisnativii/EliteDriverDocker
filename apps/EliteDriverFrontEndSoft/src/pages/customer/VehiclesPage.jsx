@@ -377,9 +377,9 @@ const VehiclesPage = () => {
     if (loading) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-neutral-800 via-neutral-900 to-black px-4 sm:px-6 pt-24 pb-10 flex items-center justify-center">
-                <div className="text-center bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4" aria-hidden="true"></div>
-                    <p className="text-white">Cargando vehículos...</p>
+                <div className="text-center bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20" role="status" aria-live="polite">
+                    <div className="animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4" aria-hidden="true"></div>
+                    <p className="text-white">Cargando vehículos…</p>
                 </div>
             </div>
         );
