@@ -244,6 +244,10 @@ export const getVehicleById = async (id) => {
       return transformVehicleData(response.data);
     } catch (error) {
       if (error.response?.status === 404) {
+        if (error.response.data?.error === 'Vehículo no encontrado') {
+          throw new Error('Vehículo no encontrado');
+        }
+
         const allVehicles = await getAllVehicles();
         const foundVehicle = allVehicles.find(v => v.id === id);
 

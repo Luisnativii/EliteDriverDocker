@@ -6,7 +6,8 @@ import { useReservation } from '../../hooks/useReservations';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { formatRentalDate, rentalToday } from '../../utils/rentalDates.js';
+import { rentalToday } from '../../utils/rentalDates.js';
+import RentalDateInput from '../forms/RentalDateInput.jsx';
 import { usePaymentAvailability } from '../../hooks/usePaymentAvailability';
 import { PAYMENT_AVAILABILITY_STATUS, getDetailPaymentPresentation } from '../../utils/paymentAvailability';
 
@@ -310,14 +311,14 @@ const FacturationDetail = ({ vehicle }) => {
 
 
     return (
-        <div className="bg-[var(--ivory-100)] border border-[var(--line-light)] rounded-2xl shadow-sm p-4 sm:p-6">
+        <div className="bg-[var(--ivory-100)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-2xl shadow-sm p-4 sm:p-6">
             <div className="grid grid-cols-3 gap-2 mb-6" aria-label="Progreso de reserva">
                 {['Fechas', 'Resumen', finalStep].map((s, i) => {
                     const order = ['Fechas', 'Resumen', finalStep];
                     const active = order.indexOf(step) >= i;
                     return (
                         <div key={s} aria-current={step === s ? "step" : undefined} className="flex min-w-0 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
-                            <span className={`min-h-7 min-w-7 w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold ${active ? 'bg-[var(--brand-red)] border-[var(--brand-red)] text-white' : 'bg-[var(--ivory-50)] border-[var(--line-light)] text-[var(--ink-700)]'}`}>{i + 1}</span>
+                            <span className={`min-h-7 min-w-7 w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold ${active ? 'bg-[var(--graphite-800)] border-[var(--graphite-800)] text-white' : 'bg-[var(--ivory-50)] border-[var(--line-light)] text-[var(--ink-700)]'}`}>{i + 1}</span>
                             <span className={`text-xs sm:text-sm font-medium ${active ? 'text-[var(--ink-900)]' : 'text-[var(--ink-700)]'}`}>{s}</span>
                         </div>
                     );
@@ -337,42 +338,32 @@ const FacturationDetail = ({ vehicle }) => {
 
                 {/* Fecha de inicio */}
                 <div>
-                    <label htmlFor="startDate" className="block text-sm font-medium text-[var(--ink-700)] mb-2">
-                        Fecha de Inicio
-                    </label>
-                    <input
-                        type="date"
+                    <RentalDateInput
                         id="startDate"
-                        aria-describedby="startDate-formatted"
+                        label="Fecha de Inicio"
+                        labelClassName="mb-2 block text-sm font-medium text-[var(--ink-700)]"
+                        errorClassName="text-red-800"
                         value={startDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
-                        onChange={(e) => { handleStartDateChange(e.target.value); }}
+                        onChange={handleStartDateChange}
                         min={todayLocal()}
-                        className="w-full min-h-11 min-w-0 text-base px-3 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
+                        inputClassName="w-full min-h-11 min-w-0 text-base px-2 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
                     />
-                    <p id="startDate-formatted" className="mt-1 text-xs text-gray-500">
-                        Fecha (El Salvador): {startDate ? formatRentalDate(startDate) : 'sin seleccionar'}
-                    </p>
                 </div>
 
                 {/* Fecha de fin */}
                 <div>
-                    <label htmlFor="endDate" className="block text-sm font-medium text-[var(--ink-700)] mb-2">
-                        Fecha de Fin
-                    </label>
-                    <input
-                        type="date"
+                    <RentalDateInput
                         id="endDate"
-                        aria-describedby="endDate-formatted"
+                        label="Fecha de Fin"
+                        labelClassName="mb-2 block text-sm font-medium text-[var(--ink-700)]"
+                        errorClassName="text-red-800"
                         value={endDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
-                        onChange={(e) => { handleEndDateChange(e.target.value); }}
+                        onChange={handleEndDateChange}
                         min={startDate || todayLocal()}
-                        className="w-full min-h-11 min-w-0 text-base px-3 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
+                        inputClassName="w-full min-h-11 min-w-0 text-base px-2 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
                     />
-                    <p id="endDate-formatted" className="mt-1 text-xs text-gray-500">
-                        Fecha (El Salvador): {endDate ? formatRentalDate(endDate) : 'sin seleccionar'}
-                    </p>
                 </div>
 
                 <section aria-labelledby="reservation-quote-title" className="rounded-xl border border-[var(--line-light)] bg-[var(--ivory-50)] p-4">

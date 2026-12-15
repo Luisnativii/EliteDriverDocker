@@ -10,14 +10,7 @@ export function rentalToday(now = new Date()) {
 }
 
 export function formatRentalDate(value) {
-    const date = String(value ?? '').slice(0, 10);
-    if (!isRentalDate(date)) return date;
-    return new Intl.DateTimeFormat('es-SV', {
-        timeZone: 'UTC',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    }).format(new Date(`${date}T00:00:00.000Z`));
+    return String(value ?? '').slice(0, 10);
 }
 
 export function isRentalDate(value) {

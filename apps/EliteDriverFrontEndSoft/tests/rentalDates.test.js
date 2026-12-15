@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import ReservationService from '../src/services/reservationService.js';
-import { rentalToday, isRentalDate, rentalDays } from '../src/utils/rentalDates.js';
+import { rentalToday, isRentalDate, rentalDays, formatRentalDate } from '../src/utils/rentalDates.js';
 
 const reservation = { vehicleId: 'test-vehicle', startDate: '2026-10-16', endDate: '2026-10-17' };
 
@@ -26,6 +26,11 @@ test('fechas imposibles, incompletas o con hora devuelven errores sin lanzar exc
         assert.equal(ReservationService.validateReservation({ ...reservation, startDate: value }).isValid, false);
         assert.equal(rentalDays(value, '2026-11-01'), 0);
     }
+});
+
+test('la fecha visible usa ISO inequívoco y no depende del locale del navegador', () => {
+    assert.equal(formatRentalDate('2027-06-12'), '2027-06-12');
+    assert.equal(formatRentalDate('2027-12-06'), '2027-12-06');
 });
 
 test('duración de calendario y tarifa con IVA incluido se conservan en cambios de mes, año y bisiesto', () => {

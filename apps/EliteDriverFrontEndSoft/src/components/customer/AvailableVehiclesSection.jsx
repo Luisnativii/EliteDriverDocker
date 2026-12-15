@@ -112,10 +112,13 @@ const AvailableVehiclesSection = () => {
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[0, 1, 2].map(i => (
-              <div key={i} className="h-64 rounded-2xl bg-white/5 animate-pulse" aria-hidden="true" />
-            ))}
+          <div>
+            <p className="mb-4 text-sm text-white/70" role="status">Cargando vehículos…</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-hidden="true">
+              {[0, 1, 2].map(i => (
+                <div key={i} className="h-64 rounded-2xl bg-white/5 motion-safe:animate-pulse" />
+              ))}
+            </div>
           </div>
         ) : disponibles.length === 0 ? (
           <div className="py-10 text-center">

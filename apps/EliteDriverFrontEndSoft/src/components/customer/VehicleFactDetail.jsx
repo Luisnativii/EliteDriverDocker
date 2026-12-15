@@ -6,7 +6,7 @@ const VehicleFactDetail = ({ vehicle }) => {
         return <div>No vehicle data available</div>;
     }
     return (
-        <div className="bg-[var(--ivory-100)] border border-[var(--line-light)] rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-[var(--ivory-100)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-lg shadow-sm overflow-hidden">
             {/* Galería de imágenes con miniaturas */}
             <VehicleImageGallery
                 mainImage={vehicle.mainImageUrl} 
