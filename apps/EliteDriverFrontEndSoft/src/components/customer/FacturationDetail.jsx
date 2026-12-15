@@ -6,7 +6,7 @@ import { useReservation } from '../../hooks/useReservations';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { rentalToday } from '../../utils/rentalDates.js';
+import { formatRentalDate, rentalToday } from '../../utils/rentalDates.js';
 import { usePaymentAvailability } from '../../hooks/usePaymentAvailability';
 import { PAYMENT_AVAILABILITY_STATUS, getDetailPaymentPresentation } from '../../utils/paymentAvailability';
 
@@ -343,12 +343,16 @@ const FacturationDetail = ({ vehicle }) => {
                     <input
                         type="date"
                         id="startDate"
+                        aria-describedby="startDate-formatted"
                         value={startDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
                         onChange={(e) => { handleStartDateChange(e.target.value); }}
                         min={todayLocal()}
                         className="w-full min-h-11 min-w-0 text-base px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
+                    <p id="startDate-formatted" className="mt-1 text-xs text-gray-500">
+                        Fecha (El Salvador): {startDate ? formatRentalDate(startDate) : 'sin seleccionar'}
+                    </p>
                 </div>
 
                 {/* Fecha de fin */}
@@ -359,82 +363,92 @@ const FacturationDetail = ({ vehicle }) => {
                     <input
                         type="date"
                         id="endDate"
+                        aria-describedby="endDate-formatted"
                         value={endDate}
                         disabled={!!createdReservationId || paymentLoading || isLoading}
                         onChange={(e) => { handleEndDateChange(e.target.value); }}
                         min={startDate || todayLocal()}
                         className="w-full min-h-11 min-w-0 text-base px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
+                    <p id="endDate-formatted" className="mt-1 text-xs text-gray-500">
+                        Fecha (El Salvador): {endDate ? formatRentalDate(endDate) : 'sin seleccionar'}
+                    </p>
                 </div>
 
-                {/* Resumen de la reserva con IVA */}
-                {totalDays > 0 && (
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                        <h4 className="font-semibold text-gray-900 mb-3">Resumen de la Reserva</h4>
-                        <div className="space-y-2 text-[15px]">
-                            <div className="flex flex-wrap justify-between gap-2">
-                                <span className="text-gray-600">Días de alquiler:</span>
-                                <span className="font-medium">{totalDays} día{totalDays > 1 ? 's' : ''}</span>
-                            </div>
-                            <div className="flex flex-wrap justify-between gap-2">
-                                <span className="text-gray-600">Precio por día (IVA incluido):</span>
-                                <span className="font-medium">${Number(vehicle.pricePerDay ?? vehicle.price ?? 0).toFixed(2)}</span>
-                            </div>
-                            <div className="border-t pt-2 mt-2">
+                <section aria-labelledby="reservation-quote-title" className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                    <h4 id="reservation-quote-title" className="font-semibold text-gray-900 mb-3">Cotización</h4>
+                    <dl className="space-y-2 text-[15px]">
+                        {totalDays > 0 && (
+                            <>
                                 <div className="flex flex-wrap justify-between gap-2">
-                                    <span className="text-lg font-semibold text-gray-900">Total a pagar (IVA incluido):</span>
-                                    <span className="text-xl sm:text-2xl font-bold text-stone-900 whitespace-nowrap">${Number(totalPrice).toFixed(2)} USD</span>
+                                    <dt className="text-gray-600">Días de alquiler</dt>
+                                    <dd className="font-medium">{totalDays} día{totalDays > 1 ? 's' : ''}</dd>
                                 </div>
-                                <p className="text-xs text-gray-500 mt-1">Sin depósito en garantía. Mayores de 18 años con licencia vigente.</p>
+                                <div className="flex flex-wrap justify-between gap-2">
+                                    <dt className="text-gray-600">Precio por día</dt>
+                                    <dd className="font-medium">${Number(vehicle.pricePerDay ?? vehicle.price ?? 0).toFixed(2)} USD</dd>
+                                </div>
+                            </>
+                        )}
+                        <div className="flex flex-wrap justify-between gap-2 border-t border-gray-200 pt-2">
+                            <dt className="text-lg font-semibold text-gray-900">Total</dt>
+                            <dd className="text-xl sm:text-2xl font-bold text-stone-900 whitespace-nowrap">
+                                {totalDays > 0 ? `$${Number(totalPrice).toFixed(2)} USD` : 'Completa las fechas'}
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap justify-between gap-2 text-sm">
+                            <dt className="text-gray-600">IVA</dt>
+                            <dd className="font-medium text-gray-700">Incluido en la tarifa</dd>
+                        </div>
+                    </dl>
+                    <p className="text-xs text-gray-500 mt-2">No se agrega IVA al pagar. Sin depósito en garantía. Mayores de 18 años con licencia vigente.</p>
+                    <div
+                        data-testid="payment-availability-banner"
+                        role={presentation.bannerTone === 'error' ? 'alert' : 'status'}
+                        className={`mt-4 rounded-xl border p-4 text-sm space-y-2 ${
+                            presentation.bannerTone === 'enabled'
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                                : presentation.bannerTone === 'disabled'
+                                    ? 'border-amber-300 bg-amber-50 text-amber-900'
+                                    : presentation.bannerTone === 'error'
+                                        ? 'border-red-300 bg-red-50 text-red-900'
+                                        : 'border-slate-300 bg-slate-50 text-slate-800'
+                        }`}
+                    >
+                        <p className="font-semibold">{presentation.bannerTitle}</p>
+                        <p>{presentation.bannerMessage}</p>
+                        {currentVehicleAvailability.status === 'available' && (
+                            <p className="font-medium">Vehículo disponible para las fechas seleccionadas.</p>
+                        )}
+                        {presentation.bannerTone === 'error' && (
+                            <div className="flex flex-wrap gap-3 pt-1">
+                                <button
+                                    type="button"
+                                    onClick={paymentAvailability.retry}
+                                    className="min-h-10 px-3 py-1.5 rounded-lg bg-red-700 text-white font-medium hover:bg-red-800 cursor-pointer"
+                                >
+                                    Reintentar verificación
+                                </button>
+                                <Link
+                                    to="/customer/vehicles"
+                                    className="min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg border border-red-300 text-red-900 font-medium hover:bg-red-100"
+                                >
+                                    Volver al catálogo
+                                </Link>
                             </div>
-                        </div>
+                        )}
+                        {presentation.bannerTone === 'disabled' && (
+                            <div className="pt-1">
+                                <Link
+                                    to="/customer/vehicles"
+                                    className="inline-flex items-center font-medium underline text-amber-950 hover:text-amber-800"
+                                >
+                                    Volver al catálogo de vehículos
+                                </Link>
+                            </div>
+                        )}
                     </div>
-                )}
-
-                {/* Estado de disponibilidad de pago antes del CTA */}
-                <div
-                    data-testid="payment-availability-banner"
-                    role={presentation.bannerTone === 'error' ? 'alert' : 'status'}
-                    className={`rounded-xl border p-4 text-sm space-y-2 ${
-                        presentation.bannerTone === 'enabled'
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                            : presentation.bannerTone === 'disabled'
-                                ? 'border-amber-300 bg-amber-50 text-amber-900'
-                                : presentation.bannerTone === 'error'
-                                    ? 'border-red-300 bg-red-50 text-red-900'
-                                    : 'border-slate-300 bg-slate-50 text-slate-800'
-                    }`}
-                >
-                    <p className="font-semibold">{presentation.bannerTitle}</p>
-                    <p>{presentation.bannerMessage}</p>
-                    {presentation.bannerTone === 'error' && (
-                        <div className="flex flex-wrap gap-3 pt-1">
-                            <button
-                                type="button"
-                                onClick={paymentAvailability.retry}
-                                className="min-h-10 px-3 py-1.5 rounded-lg bg-red-700 text-white font-medium hover:bg-red-800 cursor-pointer"
-                            >
-                                Reintentar verificación
-                            </button>
-                            <Link
-                                to="/customer/vehicles"
-                                className="min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg border border-red-300 text-red-900 font-medium hover:bg-red-100"
-                            >
-                                Volver al catálogo
-                            </Link>
-                        </div>
-                    )}
-                    {presentation.bannerTone === 'disabled' && (
-                        <div className="pt-1">
-                            <Link
-                                to="/customer/vehicles"
-                                className="inline-flex items-center font-medium underline text-amber-950 hover:text-amber-800"
-                            >
-                                Volver al catálogo de vehículos
-                            </Link>
-                        </div>
-                    )}
-                </div>
+                </section>
 
                 {errors.length > 0 && <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 outline-none"><p className="font-semibold mb-2">Revisa tu reserva</p><ul className="list-disc pl-5">{errors.map((message, index) => <li key={index}>{message}</li>)}</ul></div>}
                 {!validation.isValid && !createdReservationId && <p role="status" className="text-sm text-gray-600">Selecciona la entrega y una devolución posterior para continuar.</p>}
@@ -459,19 +473,15 @@ const FacturationDetail = ({ vehicle }) => {
                     </button>
                 )}
 
-                {/* Información adicional */}
                 <div className="text-sm text-gray-600 mt-4 space-y-1">
-                    <p>• Todos los precios incluyen IVA. No se agrega IVA al pagar.</p>
                     {paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.ENABLED && (
                         <>
-                            <p>• Pago 100% en línea con Wompi, confirmación inmediata.</p>
                             <p>• Tu reserva se confirma cuando Wompi aprueba el pago.</p>
                             <p>• Si algo falla, retoma el pago desde Mis reservas sin crear otra.</p>
                         </>
                     )}
                     {paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.DISABLED && (
                         <>
-                            <p>• El pago en línea con Wompi está desactivado en este servidor; no se realizará ningún cobro en línea.</p>
                             <p>• Si continúas, solo se creará una retención temporal sin pago.</p>
                             <p>• Puedes consultar o cancelar la retención desde Mis reservas.</p>
                         </>

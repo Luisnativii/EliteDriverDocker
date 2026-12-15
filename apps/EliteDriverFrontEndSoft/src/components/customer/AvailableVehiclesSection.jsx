@@ -6,7 +6,7 @@ import { getAllVehicles } from '../../services/vehicleService';
 import ReservationService from '../../services/reservationService';
 import { useAuth } from '../../hooks/useAuth';
 import { vehicleAvailabilityStatus } from '../../utils/vehicleAvailability.js';
-import { rentalToday } from '../../utils/rentalDates.js';
+import { formatRentalDate, rentalToday } from '../../utils/rentalDates.js';
 import { goToReservation } from '../../utils/reservationNavigation.js';
 
 /**
@@ -102,7 +102,7 @@ const AvailableVehiclesSection = () => {
         </div>
         <p className="text-white/60 text-sm sm:text-base mb-6 sm:mb-10 max-w-2xl">
           {conFechas
-            ? `Libres del ${startDate} al ${endDate} · ${precio?.days ?? 0} día(s). El precio ya incluye IVA.`
+            ? `Libres del ${formatRentalDate(startDate)} al ${formatRentalDate(endDate)} · ${precio?.days ?? 0} día(s). El precio ya incluye IVA.`
             : 'Elegí tus fechas arriba para ver cuáles están libres y cuánto salen. Todos los precios incluyen IVA.'}
         </p>
 
