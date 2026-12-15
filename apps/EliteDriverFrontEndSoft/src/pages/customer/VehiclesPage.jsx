@@ -1,6 +1,12 @@
 import { vehicleAvailabilityStatus } from '../../utils/vehicleAvailability.js';
 import { rentalToday } from '../../utils/rentalDates.js';
-import React, { useState, useEffect, useMemo } from 'react';
+import {
+    VEHICLE_FILTER_TYPES,
+    getVehicleFilterLabel,
+    getNextVehicleFilterType,
+    normalizeVehicleFilterType
+} from '../../utils/vehicleFilterTabs.js';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useVehicles } from '../../hooks/useVehicles';
 import { useDateContext } from '../../context/DateContext';
@@ -258,7 +264,45 @@ const VehiclesPage = () => {
     const { vehicles, loading, error } = useVehicles();
     const { startDate, endDate } = useDateContext();
     const location = useLocation();
-    const [filteredType, setFilteredType] = useState(location.state?.type || 'all');
+    const [filteredType, setFilteredType] = useState(() => normalizeVehicleFilterType(location.state?.type));
+    const tabListRef = useRef(null);
+    const tabRefs = useRef({});
+    const [scrollCue, setScrollCue] = useState({ left: false, right: false });
+
+    const updateScrollCue = useCallback(() => {
+        const el = tabListRef.current;
+        if (!el) return;
+        const hasOverflow = el.scrollWidth > el.clientWidth + 1;
+        setScrollCue({
+            left: hasOverflow && el.scrollLeft > 2,
+            right: hasOverflow && el.scrollLeft + el.clientWidth < el.scrollWidth - 2
+        });
+    }, []);
+
+    useEffect(() => {
+        updateScrollCue();
+        window.addEventListener('resize', updateScrollCue);
+        return () => window.removeEventListener('resize', updateScrollCue);
+    }, [updateScrollCue, loading, availabilityLoading]);
+
+    const scrollTabIntoView = useCallback((el) => {
+        if (el && typeof el.scrollIntoView === 'function') {
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
+    }, []);
+
+    const handleFilterTabKeyDown = useCallback((currentType, event) => {
+        const nextType = getNextVehicleFilterType(currentType, event.key);
+        if (!nextType) return;
+
+        event.preventDefault();
+        setFilteredType(nextType);
+        const nextTab = tabRefs.current[nextType];
+        if (nextTab) {
+            nextTab.focus();
+            scrollTabIntoView(nextTab);
+        }
+    }, [scrollTabIntoView]);
 
     // Si viene de Detalle por tipo, pre-filtrar una vez
     useEffect(() => {
@@ -329,15 +373,13 @@ const VehiclesPage = () => {
     const availableVehicles = filteredVehicles.filter(v => !reservedVehicleIds.includes(v.id));
     const reservedVehicles = filteredVehicles.filter(v => reservedVehicleIds.includes(v.id));
 
-    // Manejo de estados de carga y error
-    if (loading || availabilityLoading) {
+    // Manejo de estados de carga y error (solo pantalla completa en carga inicial para conservar el foco en los filtros)
+    if (loading) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-neutral-800 via-neutral-900 to-black px-4 sm:px-6 pt-24 pb-10 flex items-center justify-center">
                 <div className="text-center bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4" aria-hidden="true"></div>
-                    <p className="text-white">
-                        {availabilityLoading ? 'Verificando disponibilidad...' : 'Cargando vehículos...'}
-                    </p>
+                    <p className="text-white">Cargando vehículos...</p>
                 </div>
             </div>
         );
@@ -378,26 +420,53 @@ const VehiclesPage = () => {
             <div className="mb-8">
                 {/* Mobile: filtros + fechas apilados */}
                 <div className="md:hidden mb-4">
-                    <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-3 shadow-lg">
-                        <div className="overflow-x-auto snap-x snap-mandatory" role="tablist" aria-label="Filtrar por tipo">
-                            <div className="flex gap-2 min-w-max">
-                                {['all', 'Sedan', 'SUV', 'PickUp'].map((type) => (
+                    <div className="relative bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-2.5 shadow-lg">
+                        <div
+                            ref={tabListRef}
+                            onScroll={updateScrollCue}
+                            className="overflow-x-auto snap-x snap-mandatory"
+                            role="tablist"
+                            aria-label="Filtrar por tipo"
+                        >
+                            <div className="flex items-center gap-1.5 min-w-max">
+                                {VEHICLE_FILTER_TYPES.map((type) => (
                                     <button
                                         key={type}
+                                        type="button"
+                                        ref={(el) => { tabRefs.current[type] = el; }}
                                         role="tab"
                                         aria-selected={filteredType === type}
+                                        tabIndex={filteredType === type ? 0 : -1}
                                         onClick={() => setFilteredType(type)}
-                                        className={`snap-start shrink-0 min-h-11 px-5 py-2.5 rounded-3xl text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
+                                        onFocus={(e) => scrollTabIntoView(e.currentTarget)}
+                                        onKeyDown={(e) => handleFilterTabKeyDown(type, e)}
+                                        className={`snap-start shrink-0 min-h-11 min-w-11 px-3 py-2.5 rounded-3xl text-sm font-semibold transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900 ${
                                             filteredType === type
                                                 ? 'bg-white text-neutral-900 shadow-md'
                                                 : 'bg-white/10 text-white active:bg-white/20 border border-white/30'
                                         }`}
                                     >
-                                        {type === 'all' ? 'Todos' : type}
+                                        {getVehicleFilterLabel(type)}
                                     </button>
                                 ))}
                             </div>
                         </div>
+                        {scrollCue.left && (
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-y-1 left-1 w-7 rounded-l-2xl bg-gradient-to-r from-neutral-900/90 to-transparent flex items-center justify-start pl-1"
+                            >
+                                <ChevronLeft className="w-4 h-4 text-white/80" />
+                            </div>
+                        )}
+                        {scrollCue.right && (
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-y-1 right-1 w-7 rounded-r-2xl bg-gradient-to-l from-neutral-900/90 to-transparent flex items-center justify-end pr-1"
+                            >
+                                <ChevronRight className="w-4 h-4 text-white/80" />
+                            </div>
+                        )}
                     </div>
 
                     {/* Formulario de fechas debajo en mobile */}
@@ -408,9 +477,10 @@ const VehiclesPage = () => {
 
                 {/* Layout normal en desktop */}
                 <div className="hidden md:flex flex-wrap items-end gap-3 bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-4 shadow-lg">
-                    {['all', 'Sedan', 'SUV', 'PickUp'].map(type => (
+                    {VEHICLE_FILTER_TYPES.map(type => (
                         <button
                             key={type}
+                            type="button"
                             onClick={() => setFilteredType(type)}
                             aria-pressed={filteredType === type}
                             className={`px-6 min-h-11 py-2.5 rounded-3xl text-sm font-semibold transition-colors duration-200 ${
@@ -419,7 +489,7 @@ const VehiclesPage = () => {
                                     : 'bg-white/10 text-white hover:bg-white/20 border border-white/30'
                             }`}
                         >
-                            {type === 'all' ? 'Todos' : type}
+                            {getVehicleFilterLabel(type)}
                         </button>
                     ))}
 
@@ -439,6 +509,9 @@ const VehiclesPage = () => {
                             Mostrando disponibilidad del {formatDate(startDate)} al {formatDate(endDate)}
                         </p>
                     </div>
+                    {availabilityLoading && (
+                        <p role="status" className="text-blue-200 text-sm mt-2">Verificando disponibilidad...</p>
+                    )}
                     {availabilityError && (
                         <p className="text-amber-200 text-sm mt-2">{availabilityError}</p>
                     )}
