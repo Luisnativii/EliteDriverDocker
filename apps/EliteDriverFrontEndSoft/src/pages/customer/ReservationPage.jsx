@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useVehicle } from '../../hooks/useVehicles';
 import VehicleFactDetail from '../../components/customer/VehicleFactDetail';
 import FacturationDetail from '../../components/customer/FacturationDetail';
@@ -21,10 +21,20 @@ const ReservationPage = () => {
     }
 
     if (error || !selectedVehicle) {
+        const isVehicleNotFound = error === 'Vehículo no encontrado' || (!error && !selectedVehicle);
+
         return (
             <div className="min-h-screen flex items-center justify-center">
                 <div className="text-center">
                     <p className="text-red-600 text-xl">Vehículo no encontrado</p>
+                    {isVehicleNotFound && (
+                        <Link
+                            to="/customer/vehicles"
+                            className="mt-4 inline-flex min-h-11 items-center rounded-lg px-5 py-2 font-medium text-blue-700 underline hover:text-blue-900"
+                        >
+                            Volver a vehículos
+                        </Link>
+                    )}
                 </div>
             </div>
         );
