@@ -1,8 +1,13 @@
 import { API_BASE_URL } from '../config/apiConfig';
 import { rememberPayment } from '../utils/paymentReturn';
+import { fetchPaymentAvailability } from '../utils/paymentAvailability';
 export { paymentLabels } from '../utils/reservationStatus';
 
 export default class PaymentService {
+    static getAvailability() {
+        return fetchPaymentAvailability(API_BASE_URL);
+    }
+
     static async request(reservationId, suffix, method) {
         const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
         const response = await fetch(`${API_BASE_URL}/reservations/${encodeURIComponent(reservationId)}/${suffix}`, {

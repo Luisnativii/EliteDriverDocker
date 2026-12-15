@@ -4,9 +4,11 @@ import ReservationService from '../../services/reservationService';
 import PaymentService from '../../services/paymentService';
 import { useReservation } from '../../hooks/useReservations';
 import { useAuth } from '../../hooks/useAuth';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { rentalToday } from '../../utils/rentalDates.js';
+import { usePaymentAvailability } from '../../hooks/usePaymentAvailability';
+import { PAYMENT_AVAILABILITY_STATUS, getDetailPaymentPresentation } from '../../utils/paymentAvailability';
 
 
 
@@ -18,12 +20,23 @@ const FacturationDetail = ({ vehicle }) => {
     const [createdReservationId, setCreatedReservationId] = useState(null);
     const [paymentLoading, setPaymentLoading] = useState(false);
     const navigate = useNavigate();
+    const paymentAvailability = usePaymentAvailability();
 
     const todayLocal = rentalToday;
     const errorRef = useRef(null);
     const { days: totalDays, totalPrice } = ReservationService.calculateTotalPrice(startDate, endDate, vehicle?.pricePerDay ?? vehicle?.price);
     const validation = ReservationService.validateReservation({ vehicleId: vehicle?.id, startDate, endDate });
-    const step = paymentLoading || isLoading ? 'Pagando' : validation.isValid ? 'Resumen' : 'Fechas';
+    const presentation = getDetailPaymentPresentation({
+        availabilityStatus: paymentAvailability.status,
+        availabilityReason: paymentAvailability.reason,
+        availabilityError: paymentAvailability.error,
+        isValidationValid: validation.isValid,
+        createdReservationId,
+        isSubmitting: isLoading || paymentLoading,
+        totalPrice,
+    });
+    const finalStep = presentation.stepLabel;
+    const step = paymentLoading || isLoading ? finalStep : validation.isValid ? 'Resumen' : 'Fechas';
     useEffect(() => {
         if (errors.length) {
             errorRef.current?.focus({ preventScroll: true });
@@ -39,9 +52,16 @@ const FacturationDetail = ({ vehicle }) => {
 
     const handleStartDateChange = value => { setErrors([]); setStartDate(value); };
     const handleEndDateChange = value => { setErrors([]); setEndDate(value); };
-    // Flujo en 1 clic: crea reserva (si no existe) y abre Wompi. Sin depósito, IVA incluido, 18+.
+    // Flujo: verifica disponibilidad de pago; si Wompi está activo crea + paga, si está desactivado solo crea retención explícita.
     const handleReservation = async () => {
         setErrors([]);
+        if (presentation.actionMode === 'none') {
+            return;
+        }
+        if (presentation.actionMode === 'view-reservations') {
+            navigate('/customer/my-reservations');
+            return;
+        }
         if (!vehicle || !vehicle.id) {
             setErrors(['No se pudo obtener la información del vehículo. Intenta nuevamente.']);
             return;
@@ -78,6 +98,11 @@ const FacturationDetail = ({ vehicle }) => {
                 setCreatedReservationId(reservationId);
             }
 
+            if (presentation.actionMode === 'hold-only') {
+                toast.info('Retención creada sin pago. Puedes revisarla en Mis reservas.');
+                return;
+            }
+
             const payment = await PaymentService.createLink(reservationId);
             toast.info('Abriendo pago seguro con Wompi…');
             PaymentService.openLink(payment);
@@ -98,8 +123,8 @@ const FacturationDetail = ({ vehicle }) => {
     return (
         <div className="bg-white rounded-2xl shadow-md p-4 sm:p-6">
             <div className="grid grid-cols-3 gap-2 mb-6" aria-label="Progreso de reserva">
-                {['Fechas', 'Resumen', 'Pagando'].map((s, i) => {
-                    const order = ['Fechas', 'Resumen', 'Pagando'];
+                {['Fechas', 'Resumen', finalStep].map((s, i) => {
+                    const order = ['Fechas', 'Resumen', finalStep];
                     const active = order.indexOf(step) >= i;
                     return (
                         <div key={s} aria-current={step === s ? "step" : undefined} className="flex min-w-0 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
@@ -177,29 +202,91 @@ const FacturationDetail = ({ vehicle }) => {
                     </div>
                 )}
 
+                {/* Estado de disponibilidad de pago antes del CTA */}
+                <div
+                    data-testid="payment-availability-banner"
+                    role={presentation.bannerTone === 'error' ? 'alert' : 'status'}
+                    className={`rounded-xl border p-4 text-sm space-y-2 ${
+                        presentation.bannerTone === 'enabled'
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                            : presentation.bannerTone === 'disabled'
+                                ? 'border-amber-300 bg-amber-50 text-amber-900'
+                                : presentation.bannerTone === 'error'
+                                    ? 'border-red-300 bg-red-50 text-red-900'
+                                    : 'border-slate-300 bg-slate-50 text-slate-800'
+                    }`}
+                >
+                    <p className="font-semibold">{presentation.bannerTitle}</p>
+                    <p>{presentation.bannerMessage}</p>
+                    {presentation.bannerTone === 'error' && (
+                        <div className="flex flex-wrap gap-3 pt-1">
+                            <button
+                                type="button"
+                                onClick={paymentAvailability.retry}
+                                className="min-h-10 px-3 py-1.5 rounded-lg bg-red-700 text-white font-medium hover:bg-red-800 cursor-pointer"
+                            >
+                                Reintentar verificación
+                            </button>
+                            <Link
+                                to="/customer/vehicles"
+                                className="min-h-10 inline-flex items-center px-3 py-1.5 rounded-lg border border-red-300 text-red-900 font-medium hover:bg-red-100"
+                            >
+                                Volver al catálogo
+                            </Link>
+                        </div>
+                    )}
+                    {presentation.bannerTone === 'disabled' && (
+                        <div className="pt-1">
+                            <Link
+                                to="/customer/vehicles"
+                                className="inline-flex items-center font-medium underline text-amber-950 hover:text-amber-800"
+                            >
+                                Volver al catálogo de vehículos
+                            </Link>
+                        </div>
+                    )}
+                </div>
+
                 {errors.length > 0 && <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 outline-none"><p className="font-semibold mb-2">Revisa tu reserva</p><ul className="list-disc pl-5">{errors.map((message, index) => <li key={index}>{message}</li>)}</ul></div>}
                 {!validation.isValid && !createdReservationId && <p role="status" className="text-sm text-gray-600">Selecciona la entrega y una devolución posterior para continuar.</p>}
-                {/* Botón de alquilar — 1 clic crea + paga */}
+                {/* Botón de alquilar o crear retención explícita según disponibilidad */}
                 <button
                     onClick={handleReservation}
-                    disabled={!validation.isValid || isLoading || paymentLoading}
-                    aria-busy={isLoading || paymentLoading}
-                    className="w-full min-h-12 cursor-pointer bg-red-600 text-white py-3.5 px-4 rounded-xl font-semibold text-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                    disabled={presentation.ctaDisabled}
+                    aria-busy={isLoading || paymentLoading || paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.LOADING}
+                    className={`w-full min-h-12 cursor-pointer py-3.5 px-4 rounded-xl font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors ${
+                        presentation.actionMode === 'hold-only' || presentation.actionMode === 'view-reservations'
+                            ? 'bg-amber-600 text-white hover:bg-amber-700 focus:ring-amber-500'
+                            : 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500'
+                    }`}
                 >
-                    {isLoading || paymentLoading ? 'Abriendo pago seguro…' : createdReservationId ? 'Retomar pago con Wompi' : !validation.isValid ? 'Selecciona tus fechas' : `Pagar $${Number(totalPrice || 0).toFixed(2)} con Wompi`}
+                    {presentation.ctaLabel}
                 </button>
                 {createdReservationId && (
                     <button onClick={() => navigate('/customer/my-reservations')} className="w-full min-h-11 underline text-gray-700 text-sm">
-                        Ya tienes reserva creada. Ver mis reservas
+                        {paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.DISABLED
+                            ? 'Ya tienes retención creada. Ver mis reservas'
+                            : 'Ya tienes reserva creada. Ver mis reservas'}
                     </button>
                 )}
 
                 {/* Información adicional */}
                 <div className="text-sm text-gray-600 mt-4 space-y-1">
                     <p>• Todos los precios incluyen IVA. No se agrega IVA al pagar.</p>
-                    <p>• Pago 100% en línea con Wompi, confirmación inmediata.</p>
-                    <p>• Tu reserva se confirma cuando Wompi aprueba el pago.</p>
-                    <p>• Si algo falla, retoma el pago desde Mis reservas sin crear otra.</p>
+                    {paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.ENABLED && (
+                        <>
+                            <p>• Pago 100% en línea con Wompi, confirmación inmediata.</p>
+                            <p>• Tu reserva se confirma cuando Wompi aprueba el pago.</p>
+                            <p>• Si algo falla, retoma el pago desde Mis reservas sin crear otra.</p>
+                        </>
+                    )}
+                    {paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.DISABLED && (
+                        <>
+                            <p>• El pago en línea con Wompi está desactivado en este servidor; no se realizará ningún cobro en línea.</p>
+                            <p>• Si continúas, solo se creará una retención temporal sin pago.</p>
+                            <p>• Puedes consultar o cancelar la retención desde Mis reservas.</p>
+                        </>
+                    )}
                 </div>
             </div>
         </div>

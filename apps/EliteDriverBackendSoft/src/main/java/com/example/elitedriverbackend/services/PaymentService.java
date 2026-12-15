@@ -38,6 +38,17 @@ public class PaymentService {
     private final ObjectMapper mapper;
     private final VehicleAvailabilityService vehicleAvailability;
 
+    public record PaymentAvailabilityDTO(boolean available, String provider, String reason) {}
+
+    public PaymentAvailabilityDTO getAvailability() {
+        boolean configured = wompi.isConfigured();
+        return new PaymentAvailabilityDTO(
+                configured,
+                "wompi",
+                configured ? null : "Los pagos con Wompi aún no están configurados en el servidor."
+        );
+    }
+
     @Transactional
     public PaymentLinkResponseDTO createLink(UUID id, Authentication authentication) {
         Reservation reservation = load(id);

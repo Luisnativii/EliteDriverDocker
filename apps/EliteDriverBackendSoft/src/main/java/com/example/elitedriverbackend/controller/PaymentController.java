@@ -13,6 +13,11 @@ import java.util.UUID;
 public class PaymentController {
     private final PaymentService payments;
 
+    @GetMapping("/api/payments/availability")
+    public PaymentService.PaymentAvailabilityDTO availability() {
+        return payments.getAvailability();
+    }
+
     @PostMapping("/api/reservations/{id}/payment-link")
     public PaymentLinkResponseDTO create(@PathVariable UUID id, Authentication authentication) {
         return payments.createLink(id, authentication);

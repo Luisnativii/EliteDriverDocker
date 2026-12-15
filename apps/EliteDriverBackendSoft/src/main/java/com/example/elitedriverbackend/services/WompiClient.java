@@ -27,8 +27,12 @@ public class WompiClient {
         this.client = client;
     }
 
+    public boolean isConfigured() {
+        return properties.isEnabled() && !properties.getAppId().isBlank() && !properties.getApiSecret().isBlank();
+    }
+
     public void checkConfiguration() {
-        if (!properties.isEnabled() || properties.getAppId().isBlank() || properties.getApiSecret().isBlank()) {
+        if (!isConfigured()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Los pagos con Wompi aún no están configurados en el servidor.");
         }
