@@ -310,26 +310,26 @@ const FacturationDetail = ({ vehicle }) => {
 
 
     return (
-        <div className="bg-white rounded-2xl shadow-md p-4 sm:p-6">
+        <div className="bg-[var(--ivory-100)] border border-[var(--line-light)] rounded-2xl shadow-sm p-4 sm:p-6">
             <div className="grid grid-cols-3 gap-2 mb-6" aria-label="Progreso de reserva">
                 {['Fechas', 'Resumen', finalStep].map((s, i) => {
                     const order = ['Fechas', 'Resumen', finalStep];
                     const active = order.indexOf(step) >= i;
                     return (
                         <div key={s} aria-current={step === s ? "step" : undefined} className="flex min-w-0 flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
-                            <span className={`min-h-7 min-w-7 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${active ? 'bg-red-600 text-white' : 'bg-gray-200 text-gray-500'}`}>{i + 1}</span>
-                            <span className={`text-xs sm:text-sm font-medium ${active ? 'text-gray-900' : 'text-gray-400'}`}>{s}</span>
+                            <span className={`min-h-7 min-w-7 w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold ${active ? 'bg-[var(--brand-red)] border-[var(--brand-red)] text-white' : 'bg-[var(--ivory-50)] border-[var(--line-light)] text-[var(--ink-700)]'}`}>{i + 1}</span>
+                            <span className={`text-xs sm:text-sm font-medium ${active ? 'text-[var(--ink-900)]' : 'text-[var(--ink-700)]'}`}>{s}</span>
                         </div>
                     );
                 })}
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-6">Detalles de la Reserva</h3>
+            <h3 className="text-xl font-bold text-[var(--ink-900)] mb-6">Detalles de la Reserva</h3>
 
             <div className="space-y-6">
                 {/* Mostrar si las fechas vienen del contexto */}
                 {(startDate || endDate) && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
-                        <p className="text-blue-800 text-sm">
+                    <div className="bg-[var(--ivory-50)] border border-[var(--line-light)] rounded-md p-4">
+                        <p className="text-[var(--ink-700)] text-sm">
                             📅 Fechas seleccionadas previamente han sido cargadas
                         </p>
                     </div>
@@ -337,7 +337,7 @@ const FacturationDetail = ({ vehicle }) => {
 
                 {/* Fecha de inicio */}
                 <div>
-                    <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="startDate" className="block text-sm font-medium text-[var(--ink-700)] mb-2">
                         Fecha de Inicio
                     </label>
                     <input
@@ -347,13 +347,13 @@ const FacturationDetail = ({ vehicle }) => {
                         disabled={!!createdReservationId || paymentLoading || isLoading}
                         onChange={(e) => { handleStartDateChange(e.target.value); }}
                         min={todayLocal()}
-                        className="w-full min-h-11 min-w-0 text-base px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full min-h-11 min-w-0 text-base px-3 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
                     />
                 </div>
 
                 {/* Fecha de fin */}
                 <div>
-                    <label htmlFor="endDate" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="endDate" className="block text-sm font-medium text-[var(--ink-700)] mb-2">
                         Fecha de Fin
                     </label>
                     <input
@@ -363,29 +363,29 @@ const FacturationDetail = ({ vehicle }) => {
                         disabled={!!createdReservationId || paymentLoading || isLoading}
                         onChange={(e) => { handleEndDateChange(e.target.value); }}
                         min={startDate || todayLocal()}
-                        className="w-full min-h-11 min-w-0 text-base px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full min-h-11 min-w-0 text-base px-3 py-2 bg-[var(--ivory-50)] text-[var(--ink-900)] border border-[var(--line-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--ink-900)] focus:border-[var(--ink-900)]"
                     />
                 </div>
 
                 {/* Resumen de la reserva con IVA */}
                 {totalDays > 0 && (
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                        <h4 className="font-semibold text-gray-900 mb-3">Resumen de la Reserva</h4>
+                    <div className="bg-[var(--ivory-50)] border border-[var(--line-light)] p-4 rounded-lg">
+                        <h4 className="font-semibold text-[var(--ink-900)] mb-3">Resumen de la Reserva</h4>
                         <div className="space-y-2 text-[15px]">
                             <div className="flex flex-wrap justify-between gap-2">
-                                <span className="text-gray-600">Días de alquiler:</span>
+                                <span className="text-[var(--ink-700)]">Días de alquiler:</span>
                                 <span className="font-medium">{totalDays} día{totalDays > 1 ? 's' : ''}</span>
                             </div>
                             <div className="flex flex-wrap justify-between gap-2">
-                                <span className="text-gray-600">Precio por día (IVA incluido):</span>
+                                <span className="text-[var(--ink-700)]">Precio por día (IVA incluido):</span>
                                 <span className="font-medium">${Number(vehicle.pricePerDay ?? vehicle.price ?? 0).toFixed(2)}</span>
                             </div>
                             <div className="border-t pt-2 mt-2">
                                 <div className="flex flex-wrap justify-between gap-2">
-                                    <span className="text-lg font-semibold text-gray-900">Total a pagar (IVA incluido):</span>
-                                    <span className="text-xl sm:text-2xl font-bold text-stone-900 whitespace-nowrap">${Number(totalPrice).toFixed(2)} USD</span>
+                                    <span className="text-lg font-semibold text-[var(--ink-900)]">Total a pagar (IVA incluido):</span>
+                                    <span className="text-xl sm:text-2xl font-bold text-[var(--ink-900)] whitespace-nowrap">${Number(totalPrice).toFixed(2)} USD</span>
                                 </div>
-                                <p className="text-xs text-gray-500 mt-1">Sin depósito en garantía. Mayores de 18 años con licencia vigente.</p>
+                                <p className="text-xs text-[var(--ink-700)] mt-1">Sin depósito en garantía. Mayores de 18 años con licencia vigente.</p>
                             </div>
                         </div>
                     </div>
@@ -397,7 +397,7 @@ const FacturationDetail = ({ vehicle }) => {
                     role={presentation.bannerTone === 'error' ? 'alert' : 'status'}
                     className={`rounded-xl border p-4 text-sm space-y-2 ${
                         presentation.bannerTone === 'enabled'
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                            ? 'border-[var(--line-light)] bg-[var(--ivory-50)] text-[var(--ink-900)]'
                             : presentation.bannerTone === 'disabled'
                                 ? 'border-amber-300 bg-amber-50 text-amber-900'
                                 : presentation.bannerTone === 'error'
@@ -412,7 +412,7 @@ const FacturationDetail = ({ vehicle }) => {
                             <button
                                 type="button"
                                 onClick={paymentAvailability.retry}
-                                className="min-h-10 px-3 py-1.5 rounded-lg bg-red-700 text-white font-medium hover:bg-red-800 cursor-pointer"
+                                className="min-h-10 px-3 py-1.5 rounded-lg bg-[var(--brand-red)] text-white font-medium hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-red)] focus-visible:ring-offset-2 cursor-pointer"
                             >
                                 Reintentar verificación
                             </button>
@@ -437,22 +437,22 @@ const FacturationDetail = ({ vehicle }) => {
                 </div>
 
                 {errors.length > 0 && <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 outline-none"><p className="font-semibold mb-2">Revisa tu reserva</p><ul className="list-disc pl-5">{errors.map((message, index) => <li key={index}>{message}</li>)}</ul></div>}
-                {!validation.isValid && !createdReservationId && <p role="status" className="text-sm text-gray-600">Selecciona la entrega y una devolución posterior para continuar.</p>}
+                {!validation.isValid && !createdReservationId && <p role="status" className="text-sm text-[var(--ink-700)]">Selecciona la entrega y una devolución posterior para continuar.</p>}
                 {/* Botón de alquilar o crear retención explícita según disponibilidad */}
                 <button
                     onClick={handleReservation}
                     disabled={presentation.ctaDisabled}
                     aria-busy={isLoading || paymentLoading || paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.LOADING}
-                    className={`w-full min-h-12 cursor-pointer py-3.5 px-4 rounded-xl font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors ${
+                    className={`w-full min-h-12 cursor-pointer py-3.5 px-4 rounded-xl border font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--ivory-100)] disabled:bg-neutral-300 disabled:border-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed transition-colors ${
                         presentation.actionMode === 'hold-only' || presentation.actionMode === 'view-reservations'
-                            ? 'bg-amber-600 text-white hover:bg-amber-700 focus:ring-amber-500'
-                            : 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500'
+                            ? 'bg-[var(--brand-red)] border-[var(--brand-red)] text-white hover:bg-red-800 focus:ring-[var(--brand-red)]'
+                            : 'bg-[var(--brand-red)] border-[var(--brand-red)] text-white hover:bg-red-800 focus:ring-[var(--brand-red)]'
                     }`}
                 >
                     {presentation.ctaLabel}
                 </button>
                 {createdReservationId && (
-                    <button onClick={() => navigate('/customer/my-reservations')} className="w-full min-h-11 underline text-gray-700 text-sm">
+                    <button onClick={() => navigate('/customer/my-reservations')} className="w-full min-h-11 underline text-[var(--ink-700)] text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-900)]">
                         {paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.DISABLED
                             ? 'Ya tienes retención creada. Ver mis reservas'
                             : 'Ya tienes reserva creada. Ver mis reservas'}
@@ -460,7 +460,7 @@ const FacturationDetail = ({ vehicle }) => {
                 )}
 
                 {/* Información adicional */}
-                <div className="text-sm text-gray-600 mt-4 space-y-1">
+                <div className="text-sm text-[var(--ink-700)] mt-4 space-y-1">
                     <p>• Todos los precios incluyen IVA. No se agrega IVA al pagar.</p>
                     {paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.ENABLED && (
                         <>

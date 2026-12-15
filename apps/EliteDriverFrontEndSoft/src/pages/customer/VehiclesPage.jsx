@@ -110,13 +110,13 @@ const VehicleCard = ({ vehicle, isFiltered = false, isReserved = false }) => {
         : null;
 
     return (
-        <article className={`bg-white/10 backdrop-blur-md border rounded-2xl p-4 shadow-xl transition-colors duration-200 sm:hover:scale-[1.02] sm:hover:bg-white/15 relative
+        <article className={`bg-[var(--graphite-800)] border rounded-2xl p-4 shadow-lg transition-colors duration-200 sm:hover:border-white/30 relative
             ${isFiltered ? 'ring-2 ring-white/30' : ''}
-            ${isReserved ? 'border-orange-400/50 bg-orange-500/10' : 'border-white/20'}
+            ${isReserved ? 'border-red-400/60 bg-red-950/20' : 'border-[var(--line-dark)]'}
         `}>
             {/* Badge de reservado */}
             {isReserved && (
-                <div className="absolute top-2 right-2 bg-orange-500/90 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-lg z-10">
+                <div className="absolute top-2 right-2 bg-red-700 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-lg z-10">
                     <Calendar className="w-3 h-3" aria-hidden="true" />
                     Reservado
                 </div>
@@ -204,8 +204,8 @@ const VehicleCard = ({ vehicle, isFiltered = false, isReserved = false }) => {
                 )}
 
                 {isReserved && (
-                    <div className="absolute inset-0 bg-orange-500/20 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
-                        <div className="bg-orange-500/90 text-white px-4 py-2 rounded-lg font-semibold">
+                    <div className="absolute inset-0 bg-red-950/35 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+                        <div className="bg-red-700 text-white px-4 py-2 rounded-lg font-semibold">
                             No Disponible
                         </div>
                     </div>
@@ -248,8 +248,8 @@ const VehicleCard = ({ vehicle, isFiltered = false, isReserved = false }) => {
                     aria-disabled={isBlocked}
                     className={`w-full px-4 min-h-11 py-3 rounded-full transition-colors duration-200 shadow-md font-semibold text-base
                         ${isBlocked
-                        ? 'bg-gray-500 text-gray-200 cursor-not-allowed opacity-70'
-                        : 'bg-white text-neutral-900 hover:bg-neutral-200 active:bg-neutral-300 cursor-pointer'
+                        ? 'bg-neutral-700 border border-neutral-600 text-neutral-300 cursor-not-allowed opacity-70'
+                        : 'bg-[var(--brand-red)] border border-[var(--brand-red)] text-white hover:bg-red-800 active:bg-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ivory-50)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--graphite-800)] cursor-pointer'
                     }
                     `}
                 >
@@ -376,8 +376,8 @@ const VehiclesPage = () => {
     // Manejo de estados de carga y error (solo pantalla completa en carga inicial para conservar el foco en los filtros)
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-neutral-800 via-neutral-900 to-black px-4 sm:px-6 pt-24 pb-10 flex items-center justify-center">
-                <div className="text-center bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20" role="status" aria-live="polite">
+            <div className="min-h-screen bg-[var(--graphite-950)] px-4 sm:px-6 pt-24 pb-10 flex items-center justify-center">
+                <div className="text-center bg-[var(--graphite-900)] backdrop-blur-md p-8 rounded-2xl border border-[var(--line-dark)]" role="status" aria-live="polite">
                     <div className="animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4" aria-hidden="true"></div>
                     <p className="text-white">Cargando vehículos…</p>
                 </div>
@@ -387,8 +387,8 @@ const VehiclesPage = () => {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-neutral-800 via-neutral-900 to-black px-4 sm:px-6 pt-24 pb-10 flex items-center justify-center">
-                <div className="text-center bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20">
+            <div className="min-h-screen bg-[var(--graphite-950)] px-4 sm:px-6 pt-24 pb-10 flex items-center justify-center">
+                <div className="text-center bg-[var(--graphite-900)] backdrop-blur-md p-8 rounded-2xl border border-[var(--line-dark)]">
                     <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
                     <p className="text-red-400 mb-4">Error: {error}</p>
                     <button
@@ -413,14 +413,14 @@ const VehiclesPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-neutral-800 via-neutral-900 to-black text-white px-4 sm:px-6 pt-24 pb-24 md:pb-10">
+        <div className="min-h-screen bg-[var(--graphite-950)] text-white px-4 sm:px-6 pt-24 pb-24 md:pb-10">
             <h1 className="text-2xl font-bold mb-6 text-white">Vehículos Disponibles</h1>
 
             {/* Filtros */}
             <div className="mb-8">
                 {/* Mobile: filtros + fechas apilados */}
                 <div className="md:hidden mb-4">
-                    <div className="relative bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-2.5 shadow-lg">
+                    <div className="relative bg-[var(--graphite-800)] border border-[var(--line-dark)] rounded-2xl p-2.5 shadow-lg">
                         <div
                             ref={tabListRef}
                             onScroll={updateScrollCue}
@@ -476,7 +476,7 @@ const VehiclesPage = () => {
                 </div>
 
                 {/* Layout normal en desktop */}
-                <div className="hidden md:flex flex-wrap items-end gap-3 bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-4 shadow-lg">
+                <div className="hidden md:flex flex-wrap items-end gap-3 bg-[var(--graphite-800)] border border-[var(--line-dark)] rounded-2xl p-4 shadow-lg">
                     {VEHICLE_FILTER_TYPES.map(type => (
                         <button
                             key={type}
@@ -502,21 +502,21 @@ const VehiclesPage = () => {
 
             {/* Mostrar información de filtros activos */}
             {hasDateFilter && (
-                <div className="mb-6 p-4 sm:p-6 bg-blue-500/20 backdrop-blur-md border border-blue-400/30 rounded-2xl">
+                <div className="mb-6 p-4 sm:p-6 bg-[var(--graphite-800)] border border-[var(--line-dark)] rounded-2xl">
                     <div className="flex items-center gap-3">
-                        <Calendar className="w-5 h-5 text-blue-300 shrink-0" aria-hidden="true" />
-                        <p className="text-blue-100 text-sm sm:text-base">
+                        <Calendar className="w-5 h-5 text-[var(--ivory-100)] shrink-0" aria-hidden="true" />
+                        <p className="text-[var(--ivory-100)] text-sm sm:text-base">
                             Mostrando disponibilidad del {formatDate(startDate)} al {formatDate(endDate)}
                         </p>
                     </div>
                     {availabilityLoading && (
-                        <p role="status" className="text-blue-200 text-sm mt-2">Verificando disponibilidad...</p>
+                        <p role="status" className="text-[var(--ivory-100)] text-sm mt-2">Verificando disponibilidad...</p>
                     )}
                     {availabilityError && (
-                        <p className="text-amber-200 text-sm mt-2">{availabilityError}</p>
+                        <p className="text-red-300 text-sm mt-2">{availabilityError}</p>
                     )}
                     {reservedVehicles.length > 0 && (
-                        <p className="text-blue-200 text-sm mt-2">
+                        <p className="text-[var(--ivory-100)] text-sm mt-2">
                             {reservedVehicles.length} vehículo{reservedVehicles.length > 1 ? 's' : ''} reservado{reservedVehicles.length > 1 ? 's' : ''} para estas fechas
                         </p>
                     )}
@@ -526,7 +526,7 @@ const VehiclesPage = () => {
             {/* Mensaje cuando no hay vehículos disponibles */}
             {filteredVehicles.length === 0 && (
                 <div className="text-center py-12">
-                    <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-8 shadow-xl">
+                    <div className="bg-[var(--graphite-800)] border border-[var(--line-dark)] rounded-2xl p-8 shadow-lg">
                         <h3 className="text-xl font-semibold text-white mb-4">
                             No hay vehículos disponibles
                         </h3>
@@ -549,7 +549,7 @@ const VehiclesPage = () => {
             {availableVehicles.length > 0 && (
                 <div className="mb-8">
                     <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-                        <Calendar className="w-5 h-5 text-green-400" aria-hidden="true" />
+                        <Calendar className="w-5 h-5 text-[var(--ivory-100)]" aria-hidden="true" />
                         Disponibles ({availableVehicles.length})
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
@@ -569,7 +569,7 @@ const VehiclesPage = () => {
             {hasDateFilter && reservedVehicles.length > 0 && (
                 <div>
                     <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-                        <AlertCircle className="w-5 h-5 text-orange-400" aria-hidden="true" />
+                        <AlertCircle className="w-5 h-5 text-red-400" aria-hidden="true" />
                         No Disponibles ({reservedVehicles.length})
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
