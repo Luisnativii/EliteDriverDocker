@@ -49,6 +49,7 @@ public class SecurityConfig {
                         // Endpoints públicos
                         .requestMatchers("/health").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/payments/availability").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/payments/wompi/webhook").permitAll()
                         // Catálogo público + disponibilidad sin PII (nuevo endpoint)
                         .requestMatchers(HttpMethod.GET, "/api/vehicles", "/api/vehicles/*").permitAll()

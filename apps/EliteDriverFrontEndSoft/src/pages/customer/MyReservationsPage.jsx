@@ -7,6 +7,8 @@ import { toast } from 'react-toastify';
 import ReservationPayment from '../../components/reservation/ReservationPayment';
 import { reservationStatus, paymentStatus, statusLabels } from '../../utils/reservationStatus';
 import { returningReservation } from '../../utils/paymentReturn';
+import { usePaymentAvailability } from '../../hooks/usePaymentAvailability';
+import { PAYMENT_AVAILABILITY_STATUS } from '../../utils/paymentAvailability';
 
 export default function MyReservationPage() {
     const { user } = useAuth();
@@ -15,6 +17,7 @@ export default function MyReservationPage() {
     const [reservations, setReservations] = useState([]);
     const [cancelling, setCancelling] = useState(null);
     const [returnedId] = useState(() => returningReservation(window.location.search, sessionStorage));
+    const paymentAvailability = usePaymentAvailability();
     const updatePayment = useCallback((id, data) => {
         setReservations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: data.paymentStatus || r.paymentStatus } : r));
     }, []);
@@ -51,6 +54,14 @@ export default function MyReservationPage() {
         <div className="pt-24 pb-10 px-4 sm:px-6 lg:px-8 text-white max-w-7xl mx-auto">
             <h1 className="text-2xl sm:text-3xl font-bold mb-2">Mis reservas</h1>
             <p className="text-gray-300 mb-6">Consulta tus fechas y el estado de tu pago.</p>
+            {paymentAvailability.status === PAYMENT_AVAILABILITY_STATUS.DISABLED && (
+                <div role="status" className="mb-6 rounded-xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-100">
+                    <p className="font-semibold">Pagos en línea deshabilitados en este momento</p>
+                    <p className="opacity-90 mt-1">
+                        {paymentAvailability.reason || 'Los pagos con Wompi no están disponibles en este servidor. Las reservas pendientes se muestran únicamente como retención.'}
+                    </p>
+                </div>
+            )}
             {isLoading ? <p role="status">Cargando reservas…</p> : error ? (
                 <div role="alert" className="rounded-xl bg-red-500/10 border border-red-400/30 p-4 space-y-3">
                     <p>{error}</p><button onClick={reload} className="min-h-11 px-4 rounded-lg border border-white/30">Volver a intentar</button>
@@ -82,7 +93,8 @@ export default function MyReservationPage() {
                             {statusLabels[status]}
                         </p>
                         <ReservationPayment reservationId={res.id} initialStatus={res.paymentStatus}
-                            initialAmount={res.totalPrice} autoVerify={isReturning} onPaymentUpdate={updatePayment} />
+                            initialAmount={res.totalPrice} autoVerify={isReturning} onPaymentUpdate={updatePayment}
+                            paymentAvailability={paymentAvailability} />
                         {paymentStatus(res) === 'PENDING' && <button disabled={cancelling !== null}
                             onClick={() => requestCancel(res.id)} className="mt-4 w-full min-h-11 text-sm underline text-gray-300 hover:text-white disabled:opacity-50">
                             {cancelling === res.id ? 'Cancelando…' : 'Cancelar reserva pendiente'}
